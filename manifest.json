@@ -1,0 +1,17 @@
+{
+  "name": "Verdant — Personal Activity Tracker",
+  "short_name": "Verdant",
+  "description": "Calm sage-themed personal activity tracker dashboard.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f3f6f1",
+  "theme_color": "#4c7d59",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

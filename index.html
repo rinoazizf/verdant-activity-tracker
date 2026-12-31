@@ -1,0 +1,2121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verdant — Personal Activity Tracker</title>
+  <meta name="description" content="A calm, sage-themed personal activity tracker dashboard with KPI cards, interactive charts, activity table, Kanban board, and date filtering." />
+  <meta name="theme-color" content="#4c7d59" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Verdant" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="manifest" href="./manifest.json" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    /* Scoped sage light & forest dark themes (never mutating host :root tokens) */
+    .verdant-theme {
+      --v-bg: #f3f6f1;
+      --v-bg-accent: #e9f0e6;
+      --v-card: #ffffff;
+      --v-card-soft: #f8fbf7;
+      --v-card-hover: #f0f5ee;
+      --v-border: #d9e3d5;
+      --v-border-strong: #c2d1bd;
+      --v-text: #1f3024;
+      --v-text-secondary: #4c6152;
+      --v-text-muted: #65796b;
+      --v-primary: #4c7d59;
+      --v-primary-hover: #3e694a;
+      --v-primary-fg: #ffffff;
+      --v-primary-soft: #e2efe5;
+      --v-primary-soft-text: #2c5c39;
+      --v-ring: rgba(76, 125, 89, 0.25);
+      --v-shadow: 0 1px 2px rgba(31, 48, 36, 0.04), 0 4px 14px rgba(31, 48, 36, 0.03);
+      --v-shadow-lg: 0 12px 32px rgba(25, 42, 30, 0.14);
+
+      /* Subtle colorful status tokens */
+      --st-done-bg: #e1f1e5;
+      --st-done-fg: #286139;
+      --st-progress-bg: #e6eff8;
+      --st-progress-fg: #315a82;
+      --st-todo-bg: #f8efe0;
+      --st-todo-fg: #855c20;
+      --st-overdue-bg: #f9e8e6;
+      --st-overdue-fg: #9c3f35;
+
+      /* Heatmap scale (sage light -> rich botanical) */
+      --hm-0: #ebf1e8;
+      --hm-1: #cce1cf;
+      --hm-2: #9dc8a4;
+      --hm-3: #6ba578;
+      --hm-4: #3f784d;
+
+      /* Subtle colorful category palette */
+      --cat-health: #4d8a60;
+      --cat-health-bg: #e3f1e7;
+      --cat-work: #527da6;
+      --cat-work-bg: #e6eff7;
+      --cat-learning: #7d6ca6;
+      --cat-learning-bg: #eeebf6;
+      --cat-personal: #bc883f;
+      --cat-personal-bg: #f9f0e1;
+      --cat-creative: #bd6d63;
+      --cat-creative-bg: #f8eae8;
+      --cat-finance: #448586;
+      --cat-finance-bg: #e3f0f0;
+    }
+
+    .verdant-theme.dark-sage {
+      --v-bg: #131915;
+      --v-bg-accent: #1b241e;
+      --v-card: #1a231d;
+      --v-card-soft: #202b24;
+      --v-card-hover: #25322a;
+      --v-border: #2c3b31;
+      --v-border-strong: #3b4f41;
+      --v-text: #e6efe8;
+      --v-text-secondary: #b0c2b4;
+      --v-text-muted: #8ea192;
+      --v-primary: #6fa67d;
+      --v-primary-hover: #81b58e;
+      --v-primary-fg: #0f1a12;
+      --v-primary-soft: #223528;
+      --v-primary-soft-text: #a2d4ae;
+      --v-ring: rgba(111, 166, 125, 0.3);
+      --v-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 6px 16px rgba(0, 0, 0, 0.2);
+      --v-shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.45);
+
+      --st-done-bg: #1f3626;
+      --st-done-fg: #90d1a0;
+      --st-progress-bg: #1f3042;
+      --st-progress-fg: #9ac0e6;
+      --st-todo-bg: #362d1c;
+      --st-todo-fg: #e3bf81;
+      --st-overdue-bg: #3a2220;
+      --st-overdue-fg: #e69d94;
+
+      --hm-0: #222e26;
+      --hm-1: #2b4a33;
+      --hm-2: #3d6d49;
+      --hm-3: #579366;
+      --hm-4: #79b888;
+
+      --cat-health: #74b587;
+      --cat-health-bg: #1f3426;
+      --cat-work: #7aa6d1;
+      --cat-work-bg: #1f2e3d;
+      --cat-learning: #a695d1;
+      --cat-learning-bg: #2a243b;
+      --cat-personal: #d9a962;
+      --cat-personal-bg: #352b1c;
+      --cat-creative: #d98d82;
+      --cat-creative-bg: #382321;
+      --cat-finance: #6cb0b2;
+      --cat-finance-bg: #1d3233;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--v-bg);
+      color: var(--v-text);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100%;
+    }
+
+    .v-card {
+      background: var(--v-card);
+      border: 1px solid var(--v-border);
+      box-shadow: var(--v-shadow);
+      border-radius: 16px;
+    }
+    .v-card-soft {
+      background: var(--v-card-soft);
+      border: 1px solid var(--v-border);
+      border-radius: 12px;
+    }
+    .v-input {
+      background: var(--v-card);
+      border: 1px solid var(--v-border);
+      color: var(--v-text);
+      border-radius: 10px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .v-input::placeholder { color: var(--v-text-muted); }
+    .v-input:focus {
+      outline: none;
+      border-color: var(--v-primary);
+      box-shadow: 0 0 0 3px var(--v-ring);
+    }
+    .v-btn-primary {
+      background: var(--v-primary);
+      color: var(--v-primary-fg);
+      border-radius: 10px;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .v-btn-primary:hover { background: var(--v-primary-hover); }
+    .v-btn-primary:active { transform: translateY(0.5px); }
+
+    .v-btn-secondary {
+      background: var(--v-card);
+      border: 1px solid var(--v-border);
+      color: var(--v-text-secondary);
+      border-radius: 10px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .v-btn-secondary:hover {
+      background: var(--v-card-hover);
+      border-color: var(--v-border-strong);
+      color: var(--v-text);
+    }
+
+    .tab-pill-active {
+      background: var(--v-card);
+      color: var(--v-text);
+      box-shadow: 0 1px 2px rgba(31, 48, 36, 0.08);
+    }
+
+    .preset-active {
+      background: var(--v-primary-soft);
+      color: var(--v-primary-soft-text);
+      border-color: transparent;
+      font-weight: 600;
+    }
+
+    .table-row-hover {
+      transition: background-color 0.12s ease;
+    }
+    .table-row-hover:hover {
+      background-color: var(--v-card-hover);
+    }
+
+    .check-circle {
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      border: 1.75px solid var(--v-border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: var(--v-card);
+    }
+    .check-circle:hover {
+      border-color: var(--v-primary);
+      background: var(--v-primary-soft);
+    }
+    .check-circle.checked {
+      background: var(--v-primary);
+      border-color: var(--v-primary);
+      color: var(--v-primary-fg);
+    }
+
+    .kanban-card {
+      background: var(--v-card);
+      border: 1px solid var(--v-border);
+      border-radius: 12px;
+      transition: transform 0.12s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .kanban-card:hover {
+      border-color: var(--v-border-strong);
+      box-shadow: 0 4px 12px rgba(31, 48, 36, 0.06);
+    }
+    .kanban-card.dragging { opacity: 0.45; }
+    .kanban-col.drag-over {
+      background: var(--v-primary-soft);
+      border-color: var(--v-primary);
+    }
+
+    .chart-tooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 60;
+      background: var(--v-card);
+      border: 1px solid var(--v-border-strong);
+      color: var(--v-text);
+      box-shadow: var(--v-shadow-lg);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 12px;
+      line-height: 1.4;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.12s ease, transform 0.12s ease;
+      max-width: 240px;
+    }
+    .chart-tooltip.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .modal-backdrop {
+      background: rgba(20, 32, 23, 0.42);
+      backdrop-filter: blur(3px);
+    }
+
+    .toast-enter {
+      animation: toastSlide 0.22s ease-out forwards;
+    }
+    @keyframes toastSlide {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Subtle scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: var(--v-border-strong);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover { background: var(--v-text-muted); }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .fade-in {
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="verdant-theme text-sm">
+  <div id="app" class="max-w-[1320px] mx-auto px-4 sm:px-6 py-5 sm:py-6 space-y-5">
+
+    <!-- Top Header -->
+    <header class="flex flex-col gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background: var(--v-primary-soft); color: var(--v-primary);">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-xl font-semibold tracking-tight leading-tight" style="color: var(--v-text);">Verdant</h1>
+            <p class="text-xs leading-snug truncate" style="color: var(--v-text-muted);">Personal activity tracker · <span id="todayLabel">Dec 31, 2026</span></p>
+          </div>
+        </div>
+
+        <!-- Header Actions -->
+        <div class="flex items-center gap-2">
+          <button id="themeToggleBtn" type="button" class="v-btn-secondary h-9 w-9 inline-flex items-center justify-center" title="Switch light / dark sage theme" aria-label="Switch theme">
+            <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            <svg id="themeIconSun" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          </button>
+          <button id="exportCsvBtn" type="button" class="v-btn-secondary h-9 px-3 text-xs font-medium inline-flex items-center gap-1.5" title="Export filtered activities to CSV">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            <span class="hidden sm:inline">Export CSV</span>
+          </button>
+          <button id="resetDemoBtn" type="button" class="v-btn-secondary h-9 px-2.5 text-xs font-medium hidden md:inline-flex items-center gap-1.5" title="Restore original sample dataset">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            Reset
+          </button>
+          <button id="openAddModalBtn" type="button" class="v-btn-primary h-9 px-3.5 text-xs sm:text-sm font-medium inline-flex items-center gap-1.5 shrink-0">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Activity
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs & Date Range Bar -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <!-- View Switcher -->
+        <nav aria-label="Dashboard views" class="inline-flex p-1 rounded-xl overflow-x-auto no-scrollbar max-w-full" style="background: var(--v-bg-accent); border: 1px solid var(--v-border);">
+          <button type="button" data-tab="overview" class="nav-tab tab-pill-active px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all">Overview</button>
+          <button type="button" data-tab="activities" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all" style="color: var(--v-text-secondary);">Activity Log</button>
+          <button type="button" data-tab="board" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all" style="color: var(--v-text-secondary);">To-Do Board</button>
+          <button type="button" data-tab="insights" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all" style="color: var(--v-text-secondary);">Insights</button>
+        </nav>
+
+        <!-- Date Filter Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex items-center gap-1 p-1 rounded-xl overflow-x-auto no-scrollbar" style="background: var(--v-card); border: 1px solid var(--v-border);">
+            <button type="button" data-range="today" class="range-btn px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap transition-colors" style="color: var(--v-text-secondary);">Today</button>
+            <button type="button" data-range="7d" class="range-btn px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap transition-colors" style="color: var(--v-text-secondary);">7D</button>
+            <button type="button" data-range="30d" class="range-btn preset-active px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap transition-colors">30D</button>
+            <button type="button" data-range="month" class="range-btn px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap transition-colors" style="color: var(--v-text-secondary);">Dec 2026</button>
+            <button type="button" data-range="all" class="range-btn px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap transition-colors" style="color: var(--v-text-secondary);">All</button>
+          </div>
+          <button id="customDateToggle" type="button" class="v-btn-secondary h-[34px] px-2.5 text-xs font-medium inline-flex items-center gap-1.5" title="Choose custom dates">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+            <span id="dateRangeLabel" class="tabular-nums">Dec 2 – Dec 31</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Custom Date Picker Row -->
+      <div id="customDatePanel" class="hidden v-card-soft px-3.5 py-2.5 flex flex-wrap items-center gap-3 text-xs">
+        <span class="font-medium" style="color: var(--v-text-secondary);">Custom date range:</span>
+        <label class="inline-flex items-center gap-1.5" style="color: var(--v-text-muted);">
+          From
+          <input id="dateFromInput" type="date" class="v-input px-2.5 py-1 text-xs tabular-nums" />
+        </label>
+        <label class="inline-flex items-center gap-1.5" style="color: var(--v-text-muted);">
+          To
+          <input id="dateToInput" type="date" class="v-input px-2.5 py-1 text-xs tabular-nums" />
+        </label>
+        <button id="applyCustomDateBtn" type="button" class="v-btn-primary px-3 py-1 text-xs font-medium">Apply</button>
+        <button id="closeCustomDateBtn" type="button" class="v-btn-secondary px-2.5 py-1 text-xs">Close</button>
+      </div>
+
+      <!-- Active Filter Banner (e.g., when clicking a donut slice) -->
+      <div id="activeFilterBar" class="hidden flex flex-wrap items-center gap-2 text-xs">
+        <span style="color: var(--v-text-muted);">Active filter:</span>
+        <div id="activeFilterChips" class="flex flex-wrap items-center gap-1.5"></div>
+        <button id="clearAllFiltersBtn" type="button" class="underline underline-offset-2 font-medium ml-1" style="color: var(--v-primary);">Clear all</button>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Views -->
+    <main class="space-y-5">
+
+      <!-- ============ OVERVIEW TAB ============ -->
+      <section id="view-overview" class="space-y-5 fade-in">
+        <!-- KPI Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" id="kpiGrid">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Charts Row: Trend + Category Donut -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="v-card p-5 lg:col-span-8 flex flex-col min-w-0">
+            <div class="flex flex-wrap items-start justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-sm font-semibold" style="color: var(--v-text);">Daily Activity Overview</h2>
+                <p class="text-xs mt-0.5" style="color: var(--v-text-muted);">Completed vs. remaining tasks across the selected period</p>
+              </div>
+              <div class="flex items-center gap-3 text-xs" style="color: var(--v-text-secondary);">
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background: var(--v-primary);"></span>Done</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background: var(--cat-personal);"></span>Pending</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background: var(--cat-work);"></span>In Progress</span>
+              </div>
+            </div>
+            <div id="trendChartContainer" class="w-full overflow-x-auto flex-1 min-h-[230px]"></div>
+          </div>
+
+          <div class="v-card p-5 lg:col-span-4 flex flex-col min-w-0">
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div>
+                <h2 class="text-sm font-semibold" style="color: var(--v-text);">By Category</h2>
+                <p class="text-xs mt-0.5" style="color: var(--v-text-muted);">Click a category to filter</p>
+              </div>
+            </div>
+            <div id="donutChartContainer" class="flex-1 flex flex-col justify-center"></div>
+          </div>
+        </div>
+
+        <!-- Secondary Row: Quick Add + Consistency Heatmap -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="v-card p-5 lg:col-span-7 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+              <div>
+                <h2 class="text-sm font-semibold" style="color: var(--v-text);">Quick Add Activity</h2>
+                <p class="text-xs mt-0.5" style="color: var(--v-text-muted);">Log a completed task or add a new item to your to-do list</p>
+              </div>
+            </div>
+            <form id="quickAddForm" class="space-y-3">
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input id="quickTitle" type="text" required placeholder="e.g., 30 min evening walk or finish budget sheet..." class="v-input flex-1 px-3 py-2 text-sm min-w-0" />
+                <select id="quickStatus" class="v-input px-2.5 py-2 text-xs font-medium sm:w-[130px]">
+                  <option value="To Do">To Do</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Done">Done</option>
+                </select>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="quickCategory" class="v-input px-2.5 py-1.5 text-xs">
+                  <option value="Health">Health</option>
+                  <option value="Work">Work</option>
+                  <option value="Learning">Learning</option>
+                  <option value="Personal" selected>Personal</option>
+                  <option value="Creative">Creative</option>
+                  <option value="Finance">Finance</option>
+                </select>
+                <select id="quickPriority" class="v-input px-2.5 py-1.5 text-xs">
+                  <option value="High">High priority</option>
+                  <option value="Medium" selected>Medium priority</option>
+                  <option value="Low">Low priority</option>
+                </select>
+                <input id="quickDate" type="date" class="v-input px-2.5 py-1.5 text-xs tabular-nums" />
+                <div class="inline-flex items-center gap-1">
+                  <input id="quickDuration" type="number" min="5" max="480" step="5" value="30" class="v-input w-[68px] px-2 py-1.5 text-xs tabular-nums" aria-label="Duration in minutes" />
+                  <span class="text-xs" style="color: var(--v-text-muted);">min</span>
+                </div>
+                <button type="submit" class="v-btn-primary px-4 py-1.5 text-xs font-medium ml-auto">+ Save</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="v-card p-5 lg:col-span-5 min-w-0 flex flex-col justify-between">
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div>
+                <h2 class="text-sm font-semibold" style="color: var(--v-text);">December Consistency</h2>
+                <p class="text-xs mt-0.5" style="color: var(--v-text-muted);">Completed activities per day</p>
+              </div>
+              <span id="streakBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold tabular-nums" style="background: var(--v-primary-soft); color: var(--v-primary-soft-text);">0d streak</span>
+            </div>
+            <div id="heatmapContainer" class="w-full overflow-x-auto"></div>
+            <div class="flex items-center justify-between text-xs mt-3 pt-2.5" style="border-top: 1px solid var(--v-border); color: var(--v-text-muted);">
+              <span>Dec 1 – Dec 31, 2026</span>
+              <span class="inline-flex items-center gap-1">
+                Less
+                <span class="w-3 h-3 rounded-[3px]" style="background: var(--hm-0);"></span>
+                <span class="w-3 h-3 rounded-[3px]" style="background: var(--hm-1);"></span>
+                <span class="w-3 h-3 rounded-[3px]" style="background: var(--hm-2);"></span>
+                <span class="w-3 h-3 rounded-[3px]" style="background: var(--hm-3);"></span>
+                <span class="w-3 h-3 rounded-[3px]" style="background: var(--hm-4);"></span>
+                More
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Activities Table Preview -->
+        <div class="v-card overflow-hidden">
+          <div class="px-5 py-4 flex flex-wrap items-center justify-between gap-2" style="border-bottom: 1px solid var(--v-border);">
+            <div>
+              <h2 class="text-sm font-semibold" style="color: var(--v-text);">Recent Activities</h2>
+              <p class="text-xs mt-0.5" id="overviewTableCount" style="color: var(--v-text-muted);">Showing latest items in date range</p>
+            </div>
+            <button type="button" id="viewAllActivitiesBtn" class="text-xs font-medium inline-flex items-center gap-1 hover:underline" style="color: var(--v-primary);">
+              Open full log
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[680px]">
+              <thead>
+                <tr class="text-xs font-medium" style="background: var(--v-card-soft); color: var(--v-text-muted); border-bottom: 1px solid var(--v-border);">
+                  <th class="py-2.5 pl-5 pr-2 w-10"></th>
+                  <th class="py-2.5 px-3">Activity</th>
+                  <th class="py-2.5 px-3">Category</th>
+                  <th class="py-2.5 px-3">Priority</th>
+                  <th class="py-2.5 px-3">Status</th>
+                  <th class="py-2.5 px-3">Date</th>
+                  <th class="py-2.5 px-3 text-right">Duration</th>
+                  <th class="py-2.5 pl-2 pr-5 text-right w-20">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="overviewTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ ACTIVITY LOG TAB ============ -->
+      <section id="view-activities" class="hidden space-y-4 fade-in">
+        <div class="v-card overflow-hidden">
+          <!-- Filters Toolbar -->
+          <div class="p-4 flex flex-col md:flex-row md:items-center justify-between gap-3" style="border-bottom: 1px solid var(--v-border); background: var(--v-card-soft);">
+            <div class="relative flex-1 max-w-sm">
+              <svg class="absolute left-3 top-1/2 -translate-y-1/2" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--v-text-muted);"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="searchInput" type="search" placeholder="Search activities or notes..." class="v-input w-full pl-9 pr-3 py-1.5 text-xs sm:text-sm" />
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex p-0.5 rounded-lg" style="background: var(--v-bg-accent); border: 1px solid var(--v-border);">
+                <button type="button" data-status-filter="all" class="status-filter-btn tab-pill-active px-2.5 py-1 rounded-md text-xs font-medium">All</button>
+                <button type="button" data-status-filter="To Do" class="status-filter-btn px-2.5 py-1 rounded-md text-xs font-medium" style="color: var(--v-text-secondary);">To Do</button>
+                <button type="button" data-status-filter="In Progress" class="status-filter-btn px-2.5 py-1 rounded-md text-xs font-medium" style="color: var(--v-text-secondary);">In Progress</button>
+                <button type="button" data-status-filter="Done" class="status-filter-btn px-2.5 py-1 rounded-md text-xs font-medium" style="color: var(--v-text-secondary);">Done</button>
+              </div>
+              <select id="categoryFilterSelect" class="v-input px-2.5 py-1.5 text-xs">
+                <option value="all">All categories</option>
+                <option value="Health">Health</option>
+                <option value="Work">Work</option>
+                <option value="Learning">Learning</option>
+                <option value="Personal">Personal</option>
+                <option value="Creative">Creative</option>
+                <option value="Finance">Finance</option>
+              </select>
+              <select id="priorityFilterSelect" class="v-input px-2.5 py-1.5 text-xs">
+                <option value="all">All priorities</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="px-4 py-2 flex items-center justify-between text-xs" style="border-bottom: 1px solid var(--v-border); color: var(--v-text-muted);">
+            <span id="fullTableCount" class="tabular-nums">0 activities</span>
+            <span class="tabular-nums" id="fullTableDuration">0h 0m total</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[720px]">
+              <thead>
+                <tr class="text-xs font-medium" style="background: var(--v-card-soft); color: var(--v-text-muted); border-bottom: 1px solid var(--v-border);">
+                  <th class="py-2.5 pl-4 pr-2 w-10"></th>
+                  <th class="py-2.5 px-3 cursor-pointer select-none sort-header hover:opacity-80" data-sort="title">Activity <span class="sort-ind" data-for="title"></span></th>
+                  <th class="py-2.5 px-3 cursor-pointer select-none sort-header hover:opacity-80" data-sort="category">Category <span class="sort-ind" data-for="category"></span></th>
+                  <th class="py-2.5 px-3 cursor-pointer select-none sort-header hover:opacity-80" data-sort="priority">Priority <span class="sort-ind" data-for="priority"></span></th>
+                  <th class="py-2.5 px-3 cursor-pointer select-none sort-header hover:opacity-80" data-sort="status">Status <span class="sort-ind" data-for="status"></span></th>
+                  <th class="py-2.5 px-3 cursor-pointer select-none sort-header hover:opacity-80" data-sort="date">Date <span class="sort-ind" data-for="date"></span></th>
+                  <th class="py-2.5 px-3 text-right cursor-pointer select-none sort-header hover:opacity-80" data-sort="duration">Duration <span class="sort-ind" data-for="duration"></span></th>
+                  <th class="py-2.5 pl-2 pr-4 text-right w-20">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="fullTableBody"></tbody>
+            </table>
+          </div>
+          <div id="emptyTableState" class="hidden py-12 px-4 text-center">
+            <div class="w-12 h-12 rounded-2xl mx-auto mb-3 flex items-center justify-center" style="background: var(--v-primary-soft); color: var(--v-primary);">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </div>
+            <p class="text-sm font-medium" style="color: var(--v-text);">No activities match your filters</p>
+            <p class="text-xs mt-1" style="color: var(--v-text-muted);">Try widening the date range, clearing search, or adding a new activity.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ KANBAN / TO-DO BOARD TAB ============ -->
+      <section id="view-board" class="hidden space-y-4 fade-in">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold" style="color: var(--v-text);">To-Do Board</h2>
+            <p class="text-xs" style="color: var(--v-text-muted);">Drag cards between columns or use quick move arrows to update status</p>
+          </div>
+          <span class="text-xs tabular-nums" id="boardSummary" style="color: var(--v-text-muted);"></span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-start" id="kanbanGrid">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+      <!-- ============ INSIGHTS TAB ============ -->
+      <section id="view-insights" class="hidden space-y-4 fade-in">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="v-card p-5 lg:col-span-6">
+            <h2 class="text-sm font-semibold" style="color: var(--v-text);">Focus Time by Category</h2>
+            <p class="text-xs mt-0.5 mb-4" style="color: var(--v-text-muted);">Total minutes logged in selected date range</p>
+            <div id="categoryBarsContainer" class="space-y-3.5"></div>
+          </div>
+
+          <div class="v-card p-5 lg:col-span-6">
+            <h2 class="text-sm font-semibold" style="color: var(--v-text);">Day of Week Rhythm</h2>
+            <p class="text-xs mt-0.5 mb-4" style="color: var(--v-text-muted);">Average completed activities vs. pending by weekday</p>
+            <div id="weekdayChartContainer" class="w-full overflow-x-auto min-h-[220px]"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="v-card p-5 md:col-span-2">
+            <h2 class="text-sm font-semibold" style="color: var(--v-text);">Priority Completion Breakdown</h2>
+            <p class="text-xs mt-0.5 mb-4" style="color: var(--v-text-muted);">How consistently high, medium, and low priority tasks get done</p>
+            <div id="priorityMatrixContainer" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+          </div>
+          <div class="v-card p-5 flex flex-col justify-between" id="highlightsCard">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Subtle footer -->
+    <footer class="pt-2 pb-4 flex flex-wrap items-center justify-between gap-2 text-xs" style="color: var(--v-text-muted);">
+      <span>Changes are saved automatically in your browser.</span>
+      <span class="tabular-nums">Sample dataset: Dec 1, 2026 – Jan 4, 2027</span>
+    </footer>
+  </div>
+
+  <!-- Add / Edit Activity Modal -->
+  <div id="activityModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="v-card w-full max-w-lg overflow-hidden" style="box-shadow: var(--v-shadow-lg);">
+      <div class="px-5 py-4 flex items-center justify-between" style="border-bottom: 1px solid var(--v-border); background: var(--v-card-soft);">
+        <div>
+          <h2 id="modalTitle" class="text-base font-semibold" style="color: var(--v-text);">Add New Activity</h2>
+          <p class="text-xs mt-0.5" style="color: var(--v-text-muted);">Track a task that needs to be done or log something finished</p>
+        </div>
+        <button id="closeModalBtn" type="button" class="v-btn-secondary h-8 w-8 inline-flex items-center justify-center" aria-label="Close modal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <form id="modalForm" class="p-5 space-y-4">
+        <input id="formId" type="hidden" />
+        <div>
+          <label for="formTitle" class="block text-xs font-medium mb-1.5" style="color: var(--v-text-secondary);">Activity title</label>
+          <input id="formTitle" type="text" required placeholder="e.g., Prepare quarterly goals presentation" class="v-input w-full px-3 py-2 text-sm" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="formStatus" class="block text-xs font-medium mb-1.5" style="color: var(--v-text-secondary);">Status</label>
+            <select id="formStatus" class="v-input w-full px-3 py-2 text-sm">
+              <option value="To Do">To Do</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Done">Done</option>
+            </select>
+          </div>
+          <div>
+            <label for="formCategory" class="block text-xs font-medium mb-1.5" style="color: var(--v-text-secondary);">Category</label>
+            <select id="formCategory" class="v-input w-full px-3 py-2 text-sm">
+              <option value="Health">Health</option>
+              <option value="Work">Work</option>
+              <option value="Learning">Learning</option>
+              <option value="Personal">Personal</option>
+              <option value="Creative">Creative</option>
+              <option value="Finance">Finance</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div>
+            <label for="formPriority" class="block text-xs font-medium mb-1.5" style="color: var(--v-text-secondary);">Priority</label>
+            <select id="formPriority" class="v-input w-full px-3 py-2 text-sm">
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+          <div>
+            <label for="formDate" class="block text-xs font-medium mb-1.5" style="color: var(--v-text-secondary);">Date</label>
+            <input id="formDate" type="date" required class="v-input w-full px-3 py-2 text-sm tabular-nums" />
+          </div>
+          <div>
+            <label for="formDuration" class="block text-xs font-medium mb-1.5" style="color: var(--v-text-secondary);">Duration (min)</label>
+            <input id="formDuration" type="number" min="5" max="600" step="5" required value="30" class="v-input w-full px-3 py-2 text-sm tabular-nums" />
+          </div>
+        </div>
+        <div>
+          <label for="formNotes" class="block text-xs font-medium mb-1.5" style="color: var(--v-text-secondary);">Notes <span class="font-normal" style="color: var(--v-text-muted);">(optional)</span></label>
+          <textarea id="formNotes" rows="2" placeholder="Add context, links, or a quick reflection..." class="v-input w-full px-3 py-2 text-sm resize-none"></textarea>
+        </div>
+        <div class="flex items-center justify-between pt-2" style="border-top: 1px solid var(--v-border);">
+          <button id="modalDeleteBtn" type="button" class="hidden px-3 py-1.5 rounded-lg text-xs font-medium transition-colors" style="background: var(--st-overdue-bg); color: var(--st-overdue-fg);">Delete activity</button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button id="cancelModalBtn" type="button" class="v-btn-secondary px-4 py-2 text-xs font-medium">Cancel</button>
+            <button id="saveModalBtn" type="submit" class="v-btn-primary px-4 py-2 text-xs font-medium">Save Activity</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Tooltip -->
+  <div id="chartTooltip" class="chart-tooltip"></div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-[340px]"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const TODAY = '2026-12-31';
+      const STORAGE_KEY = 'verdant_activities_v1';
+      const THEME_KEY = 'verdant_theme_v1';
+
+      const CATEGORIES = {
+        Health:   { label: 'Health',   color: 'var(--cat-health)',   bg: 'var(--cat-health-bg)' },
+        Work:     { label: 'Work',     color: 'var(--cat-work)',     bg: 'var(--cat-work-bg)' },
+        Learning: { label: 'Learning', color: 'var(--cat-learning)', bg: 'var(--cat-learning-bg)' },
+        Personal: { label: 'Personal', color: 'var(--cat-personal)', bg: 'var(--cat-personal-bg)' },
+        Creative: { label: 'Creative', color: 'var(--cat-creative)', bg: 'var(--cat-creative-bg)' },
+        Finance:  { label: 'Finance',  color: 'var(--cat-finance)',  bg: 'var(--cat-finance-bg)' }
+      };
+
+      const PRIORITY_META = {
+        High:   { rank: 3, dot: '#c25e52', label: 'High' },
+        Medium: { rank: 2, dot: '#c28d38', label: 'Medium' },
+        Low:    { rank: 1, dot: '#5d8f68', label: 'Low' }
+      };
+
+      // Realistic sample data anchored around December 2026
+      const SAMPLE_ACTIVITIES = [
+        { id: 'a1',  title: 'Morning 5K jog at the park', category: 'Health', status: 'Done', priority: 'Medium', date: '2026-12-01', duration: 35, notes: 'Easy recovery pace, cool morning air.' },
+        { id: 'a2',  title: 'Draft Q4 project retrospective doc', category: 'Work', status: 'Done', priority: 'High', date: '2026-12-01', duration: 90, notes: 'Shared draft with product team.' },
+        { id: 'a3',  title: 'Review monthly grocery & utility budget', category: 'Finance', status: 'Done', priority: 'Medium', date: '2026-12-02', duration: 40, notes: 'Saved 8% compared to November.' },
+        { id: 'a4',  title: 'Read 2 chapters of Atomic Habits', category: 'Learning', status: 'Done', priority: 'Low', date: '2026-12-02', duration: 30, notes: 'Highlighted habit stacking tips.' },
+        { id: 'a5',  title: 'Deep clean kitchen & pantry shelves', category: 'Personal', status: 'Done', priority: 'Low', date: '2026-12-03', duration: 60, notes: 'Restocked coffee beans and oats.' },
+        { id: 'a6',  title: 'Build reusable chart tooltip component', category: 'Work', status: 'Done', priority: 'High', date: '2026-12-03', duration: 110, notes: 'Added keyboard focus support.' },
+        { id: 'a7',  title: 'Evening yoga & stretching session', category: 'Health', status: 'Done', priority: 'Medium', date: '2026-12-04', duration: 25, notes: 'Shoulder mobility routine.' },
+        { id: 'a8',  title: 'Sketch botanical notebook cover ideas', category: 'Creative', status: 'Done', priority: 'Low', date: '2026-12-04', duration: 50, notes: 'Tried sage and cream watercolor palette.' },
+        { id: 'a9',  title: 'Call parents & plan holiday dinner', category: 'Personal', status: 'Done', priority: 'High', date: '2026-12-05', duration: 45, notes: 'Bringing roasted veggies and pie.' },
+        { id: 'a10', title: 'Complete TypeScript generics module', category: 'Learning', status: 'Done', priority: 'Medium', date: '2026-12-06', duration: 75, notes: 'Passed all 6 coding exercises.' },
+        { id: 'a11', title: 'Weekly meal prep for Mon–Thu', category: 'Health', status: 'Done', priority: 'High', date: '2026-12-06', duration: 95, notes: 'Grain bowls, soup, overnight oats.' },
+        { id: 'a12', title: 'Sync with design lead on mobile nav', category: 'Work', status: 'Done', priority: 'Medium', date: '2026-12-07', duration: 45, notes: 'Agreed on bottom tab spacing.' },
+        { id: 'a13', title: 'Pay electricity & fiber internet bills', category: 'Finance', status: 'Done', priority: 'High', date: '2026-12-08', duration: 15, notes: 'Set reminder for January.' },
+        { id: 'a14', title: 'Water indoor plants & prune pothos', category: 'Personal', status: 'Done', priority: 'Low', date: '2026-12-09', duration: 20, notes: 'Repotted the monstera cutting.' },
+        { id: 'a15', title: '30-minute HIIT cardio workout', category: 'Health', status: 'Done', priority: 'Medium', date: '2026-12-10', duration: 30, notes: 'Felt energized afterward.' },
+        { id: 'a16', title: 'Refactor API caching utility tests', category: 'Work', status: 'Done', priority: 'High', date: '2026-12-11', duration: 120, notes: 'All 42 unit tests passing.' },
+        { id: 'a17', title: 'Write short essay on calm productivity', category: 'Creative', status: 'Done', priority: 'Medium', date: '2026-12-12', duration: 85, notes: 'First draft ready for editing.' },
+        { id: 'a18', title: 'Saturday farmer’s market grocery run', category: 'Personal', status: 'Done', priority: 'Medium', date: '2026-12-13', duration: 55, notes: 'Picked up sourdough and greens.' },
+        { id: 'a19', title: 'Audit unused software subscriptions', category: 'Finance', status: 'Done', priority: 'Medium', date: '2026-12-14', duration: 30, notes: 'Canceled 2 unused apps ($29/mo saved).' },
+        { id: 'a20', title: 'Practice Figma auto-layout workshop', category: 'Learning', status: 'Done', priority: 'Low', date: '2026-12-15', duration: 60, notes: 'Recreated a responsive pricing card.' },
+        { id: 'a21', title: 'Morning swim laps at community pool', category: 'Health', status: 'Done', priority: 'Medium', date: '2026-12-16', duration: 45, notes: '20 laps freestyle.' },
+        { id: 'a22', title: 'Ship dashboard filter bar update', category: 'Work', status: 'Done', priority: 'High', date: '2026-12-17', duration: 105, notes: 'Zero regressions reported.' },
+        { id: 'a23', title: 'Organize photo backup drive by year', category: 'Personal', status: 'Done', priority: 'Low', date: '2026-12-18', duration: 65, notes: 'Synced 2026 album to cloud storage.' },
+        { id: 'a24', title: 'Edit weekend travel photo series', category: 'Creative', status: 'Done', priority: 'Low', date: '2026-12-19', duration: 70, notes: 'Warm film preset applied.' },
+        { id: 'a25', title: 'Sunday long walk with podcast', category: 'Health', status: 'Done', priority: 'Medium', date: '2026-12-20', duration: 60, notes: 'Listened to architecture history ep.' },
+        { id: 'a26', title: 'Prepare 2027 client roadmap deck', category: 'Work', status: 'Done', priority: 'High', date: '2026-12-21', duration: 130, notes: 'Finalized milestones and Q1 goals.' },
+        { id: 'a27', title: 'Study SQL window functions tutorial', category: 'Learning', status: 'Done', priority: 'Medium', date: '2026-12-22', duration: 50, notes: 'Practiced ROW_NUMBER and LAG.' },
+        { id: 'a28', title: 'Wrap family gifts & write cards', category: 'Personal', status: 'Done', priority: 'High', date: '2026-12-23', duration: 75, notes: 'Used kraft paper and sage ribbon.' },
+        { id: 'a29', title: 'Morning breathwork & mindfulness', category: 'Health', status: 'Done', priority: 'Low', date: '2026-12-24', duration: 20, notes: 'Quiet start before holiday prep.' },
+        { id: 'a30', title: 'Bake cinnamon rolls for brunch', category: 'Creative', status: 'Done', priority: 'Low', date: '2026-12-25', duration: 90, notes: 'Family favorite recipe.' },
+        { id: 'a31', title: 'Rebalance year-end savings transfer', category: 'Finance', status: 'Done', priority: 'High', date: '2026-12-26', duration: 30, notes: 'Topped up emergency reserve.' },
+        { id: 'a32', title: 'Declutter desk cables & monitor stand', category: 'Personal', status: 'Done', priority: 'Medium', date: '2026-12-27', duration: 40, notes: 'Added velcro ties underneath.' },
+        { id: 'a33', title: 'Read 30 pages on system design', category: 'Learning', status: 'Done', priority: 'Medium', date: '2026-12-27', duration: 45, notes: 'Notes on caching strategies.' },
+        { id: 'a34', title: 'Strength training — upper body', category: 'Health', status: 'Done', priority: 'High', date: '2026-12-28', duration: 50, notes: 'New personal best on rows.' },
+        { id: 'a35', title: 'Archive completed 2026 work tickets', category: 'Work', status: 'Done', priority: 'Medium', date: '2026-12-28', duration: 40, notes: 'Cleared backlog down to 4 items.' },
+        { id: 'a36', title: 'Fix leaky bathroom faucet washer', category: 'Personal', status: 'To Do', priority: 'High', date: '2026-12-28', duration: 45, notes: 'Replacement washer is in toolbox.' },
+        { id: 'a37', title: 'Draft January newsletter outline', category: 'Creative', status: 'In Progress', priority: 'Medium', date: '2026-12-29', duration: 60, notes: 'Halfway through intro section.' },
+        { id: 'a38', title: 'Check annual dental insurance allowance', category: 'Finance', status: 'To Do', priority: 'High', date: '2026-12-29', duration: 25, notes: 'Confirm rollover rules before Dec 31.' },
+        { id: 'a39', title: 'Evening 4K run around lake loop', category: 'Health', status: 'Done', priority: 'Medium', date: '2026-12-30', duration: 30, notes: 'Clear sky and breezy.' },
+        { id: 'a40', title: 'Summarize 2026 personal highlights', category: 'Learning', status: 'In Progress', priority: 'Medium', date: '2026-12-30', duration: 45, notes: 'Reviewing journal entries from Q1–Q4.' },
+        { id: 'a41', title: 'Finalize Q1 2027 OKR checklist', category: 'Work', status: 'In Progress', priority: 'High', date: '2026-12-31', duration: 60, notes: 'Waiting on one metric target.' },
+        { id: 'a42', title: 'Reflect & write 2027 intention goals', category: 'Personal', status: 'To Do', priority: 'High', date: '2026-12-31', duration: 40, notes: 'Pick 3 focus themes for the year.' },
+        { id: 'a43', title: 'Prepare smoothie ingredients for Jan 1', category: 'Health', status: 'To Do', priority: 'Low', date: '2026-12-31', duration: 20, notes: 'Spinach, banana, berries, oat milk.' },
+        { id: 'a44', title: 'Export 2026 expense sheet for taxes', category: 'Finance', status: 'To Do', priority: 'High', date: '2027-01-02', duration: 50, notes: 'Gather receipts from email folder.' },
+        { id: 'a45', title: 'Plan February ceramics beginner class', category: 'Creative', status: 'To Do', priority: 'Low', date: '2027-01-04', duration: 25, notes: 'Check Saturday studio slots.' }
+      ];
+
+      // State
+      let state = {
+        activities: loadActivities(),
+        tab: 'overview',
+        rangePreset: '30d',
+        dateFrom: '2026-12-02',
+        dateTo: '2026-12-31',
+        search: '',
+        statusFilter: 'all',
+        categoryFilter: 'all',
+        priorityFilter: 'all',
+        sortKey: 'date',
+        sortDir: 'desc',
+        dark: loadTheme() === 'dark'
+      };
+
+      let lastUndoAction = null;
+      let draggedId = null;
+
+      function loadActivities() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          }
+        } catch (_) {}
+        return SAMPLE_ACTIVITIES.map(a => ({ ...a }));
+      }
+
+      function saveActivities() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.activities));
+        } catch (_) {}
+      }
+
+      function loadTheme() {
+        try {
+          return localStorage.getItem(THEME_KEY) || 'light';
+        } catch (_) {
+          return 'light';
+        }
+      }
+
+      function applyTheme() {
+        document.body.classList.toggle('dark-sage', state.dark);
+        document.getElementById('themeIconMoon').classList.toggle('hidden', state.dark);
+        document.getElementById('themeIconSun').classList.toggle('hidden', !state.dark);
+      }
+
+      // Date helpers
+      function parseDate(iso) {
+        const [y, m, d] = iso.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function toISO(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function addDays(iso, delta) {
+        const dt = parseDate(iso);
+        dt.setDate(dt.getDate() + delta);
+        return toISO(dt);
+      }
+
+      function formatShortDate(iso) {
+        const dt = parseDate(iso);
+        return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      }
+
+      function formatFriendlyDate(iso) {
+        if (iso === TODAY) return 'Today';
+        if (iso === addDays(TODAY, -1)) return 'Yesterday';
+        if (iso === addDays(TODAY, 1)) return 'Tomorrow';
+        const dt = parseDate(iso);
+        return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: dt.getFullYear() !== 2026 ? 'numeric' : undefined });
+      }
+
+      function formatDuration(mins) {
+        const m = Math.max(0, Math.round(Number(mins) || 0));
+        if (m < 60) return `${m}m`;
+        const h = Math.floor(m / 60);
+        const rem = m % 60;
+        return rem ? `${h}h ${rem}m` : `${h}h`;
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function isOverdue(act) {
+        return act.status !== 'Done' && act.date < TODAY;
+      }
+
+      function setPresetRange(preset) {
+        state.rangePreset = preset;
+        if (preset === 'today') {
+          state.dateFrom = TODAY;
+          state.dateTo = TODAY;
+        } else if (preset === '7d') {
+          state.dateFrom = addDays(TODAY, -6);
+          state.dateTo = TODAY;
+        } else if (preset === '30d') {
+          state.dateFrom = addDays(TODAY, -29);
+          state.dateTo = TODAY;
+        } else if (preset === 'month') {
+          state.dateFrom = '2026-12-01';
+          state.dateTo = '2026-12-31';
+        } else if (preset === 'all') {
+          const dates = state.activities.map(a => a.date).sort();
+          state.dateFrom = dates[0] || '2026-12-01';
+          state.dateTo = dates[dates.length - 1] || TODAY;
+        }
+        document.getElementById('dateFromInput').value = state.dateFrom;
+        document.getElementById('dateToInput').value = state.dateTo;
+        updateRangeButtonsUI();
+        renderAll();
+      }
+
+      function updateRangeButtonsUI() {
+        document.querySelectorAll('.range-btn').forEach(btn => {
+          const active = btn.dataset.range === state.rangePreset;
+          btn.classList.toggle('preset-active', active);
+          btn.style.color = active ? '' : 'var(--v-text-secondary)';
+        });
+        const label = state.rangePreset === 'all'
+          ? 'All dates'
+          : state.dateFrom === state.dateTo
+            ? formatShortDate(state.dateFrom)
+            : `${formatShortDate(state.dateFrom)} – ${formatShortDate(state.dateTo)}`;
+        document.getElementById('dateRangeLabel').textContent = label;
+      }
+
+      function getDateFilteredActivities() {
+        if (state.rangePreset === 'all') return state.activities.slice();
+        return state.activities.filter(a => a.date >= state.dateFrom && a.date <= state.dateTo);
+      }
+
+      function getFilteredActivities(applySearchAndDropdowns = true) {
+        let list = getDateFilteredActivities();
+        if (state.categoryFilter !== 'all') {
+          list = list.filter(a => a.category === state.categoryFilter);
+        }
+        if (applySearchAndDropdowns) {
+          if (state.statusFilter !== 'all') {
+            list = list.filter(a => a.status === state.statusFilter);
+          }
+          if (state.priorityFilter !== 'all') {
+            list = list.filter(a => a.priority === state.priorityFilter);
+          }
+          const q = state.search.trim().toLowerCase();
+          if (q) {
+            list = list.filter(a =>
+              a.title.toLowerCase().includes(q) ||
+              (a.notes || '').toLowerCase().includes(q) ||
+              a.category.toLowerCase().includes(q)
+            );
+          }
+        }
+        return list;
+      }
+
+      function sortActivities(list) {
+        const dir = state.sortDir === 'asc' ? 1 : -1;
+        return list.slice().sort((a, b) => {
+          let cmp = 0;
+          if (state.sortKey === 'date') cmp = a.date.localeCompare(b.date);
+          else if (state.sortKey === 'title') cmp = a.title.localeCompare(b.title);
+          else if (state.sortKey === 'category') cmp = a.category.localeCompare(b.category);
+          else if (state.sortKey === 'status') cmp = a.status.localeCompare(b.status);
+          else if (state.sortKey === 'priority') cmp = (PRIORITY_META[a.priority]?.rank || 0) - (PRIORITY_META[b.priority]?.rank || 0);
+          else if (state.sortKey === 'duration') cmp = (Number(a.duration) || 0) - (Number(b.duration) || 0);
+          if (cmp === 0) cmp = a.date.localeCompare(b.date) || a.title.localeCompare(b.title);
+          return cmp * dir;
+        });
+      }
+
+      function computeStreak() {
+        const doneDates = new Set(state.activities.filter(a => a.status === 'Done').map(a => a.date));
+        // Count consecutive days ending at Today (or Yesterday if nothing done yet today)
+        let cursor = doneDates.has(TODAY) ? TODAY : addDays(TODAY, -1);
+        let streak = 0;
+        while (doneDates.has(cursor)) {
+          streak++;
+          cursor = addDays(cursor, -1);
+        }
+        return streak;
+      }
+
+      // Tooltip helpers
+      const tooltipEl = document.getElementById('chartTooltip');
+      function showTooltip(evt, html) {
+        tooltipEl.innerHTML = html;
+        tooltipEl.classList.add('visible');
+        moveTooltip(evt);
+      }
+      function moveTooltip(evt) {
+        const pad = 14;
+        const rect = tooltipEl.getBoundingClientRect();
+        let x = evt.clientX + pad;
+        let y = evt.clientY + pad;
+        if (x + rect.width > window.innerWidth - 10) x = evt.clientX - rect.width - pad;
+        if (y + rect.height > window.innerHeight - 10) y = evt.clientY - rect.height - pad;
+        tooltipEl.style.left = `${Math.max(8, x)}px`;
+        tooltipEl.style.top = `${Math.max(8, y)}px`;
+      }
+      function hideTooltip() {
+        tooltipEl.classList.remove('visible');
+      }
+
+      // Toast helper
+      function showToast(message, undoFn) {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        el.className = 'toast-enter v-card px-3.5 py-2.5 flex items-center justify-between gap-3 text-xs';
+        el.style.boxShadow = 'var(--v-shadow-lg)';
+        el.innerHTML = `
+          <span class="flex items-center gap-2 font-medium" style="color: var(--v-text);">
+            <span class="w-2 h-2 rounded-full shrink-0" style="background: var(--v-primary);"></span>
+            ${escapeHtml(message)}
+          </span>
+          ${undoFn ? '<button type="button" class="toast-undo font-semibold underline underline-offset-2 shrink-0" style="color: var(--v-primary);">Undo</button>' : ''}
+        `;
+        container.appendChild(el);
+        if (undoFn) {
+          el.querySelector('.toast-undo').addEventListener('click', () => {
+            undoFn();
+            el.remove();
+          });
+        }
+        setTimeout(() => {
+          el.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(8px)';
+          setTimeout(() => el.remove(), 220);
+        }, 3800);
+      }
+
+      // Render Active Filter Chips
+      function renderActiveFilters() {
+        const bar = document.getElementById('activeFilterBar');
+        const chips = document.getElementById('activeFilterChips');
+        const items = [];
+        if (state.categoryFilter !== 'all') {
+          items.push({ label: `Category: ${state.categoryFilter}`, clear: () => { state.categoryFilter = 'all'; document.getElementById('categoryFilterSelect').value = 'all'; } });
+        }
+        if (state.statusFilter !== 'all') {
+          items.push({ label: `Status: ${state.statusFilter}`, clear: () => { state.statusFilter = 'all'; syncStatusFilterBtns(); } });
+        }
+        if (state.priorityFilter !== 'all') {
+          items.push({ label: `Priority: ${state.priorityFilter}`, clear: () => { state.priorityFilter = 'all'; document.getElementById('priorityFilterSelect').value = 'all'; } });
+        }
+        if (state.search.trim()) {
+          items.push({ label: `Search: "${state.search.trim()}"`, clear: () => { state.search = ''; document.getElementById('searchInput').value = ''; } });
+        }
+
+        if (items.length === 0) {
+          bar.classList.add('hidden');
+          return;
+        }
+        bar.classList.remove('hidden');
+        chips.innerHTML = '';
+        items.forEach(item => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium transition-opacity hover:opacity-80';
+          chip.style.background = 'var(--v-primary-soft)';
+          chip.style.color = 'var(--v-primary-soft-text)';
+          chip.innerHTML = `${escapeHtml(item.label)} <span aria-hidden="true">×</span>`;
+          chip.addEventListener('click', () => {
+            item.clear();
+            renderAll();
+          });
+          chips.appendChild(chip);
+        });
+      }
+
+      // Render KPI Cards
+      function renderKPIs(list) {
+        const done = list.filter(a => a.status === 'Done');
+        const todo = list.filter(a => a.status === 'To Do');
+        const inProg = list.filter(a => a.status === 'In Progress');
+        const pending = list.filter(a => a.status !== 'Done');
+        const overdue = list.filter(isOverdue);
+        const highPending = pending.filter(a => a.priority === 'High');
+
+        const rate = list.length ? Math.round((done.length / list.length) * 100) : 0;
+        const doneMins = done.reduce((s, a) => s + (Number(a.duration) || 0), 0);
+        const totalMins = list.reduce((s, a) => s + (Number(a.duration) || 0), 0);
+
+        const daySpan = Math.max(1, Math.round((parseDate(state.dateTo) - parseDate(state.dateFrom)) / 86400000) + 1);
+        const avgPerDay = Math.round(doneMins / daySpan);
+
+        // Mini sparkline of completed activities for last 7 days ending at dateTo
+        const sparkPts = [];
+        for (let i = 6; i >= 0; i--) {
+          const d = addDays(state.dateTo, -i);
+          sparkPts.push(state.activities.filter(a => a.date === d && a.status === 'Done').length);
+        }
+        const maxSpark = Math.max(2, ...sparkPts);
+        const sparkW = 76, sparkH = 28;
+        const coords = sparkPts.map((v, i) => `${(i / 6) * sparkW},${sparkH - 3 - (v / maxSpark) * (sparkH - 6)}`).join(' ');
+        const sparkSvg = `
+          <svg width="${sparkW}" height="${sparkH}" viewBox="0 0 ${sparkW} ${sparkH}" class="shrink-0 overflow-visible" aria-hidden="true">
+            <polyline fill="none" stroke="var(--v-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${coords}" />
+            <circle cx="${sparkW}" cy="${sparkH - 3 - (sparkPts[6] / maxSpark) * (sparkH - 6)}" r="3" fill="var(--v-primary)" />
+          </svg>
+        `;
+
+        const cards = [
+          {
+            label: 'Completed',
+            value: done.length,
+            sub: `${list.length} total in range`,
+            iconBg: 'var(--cat-health-bg)',
+            iconColor: 'var(--cat-health)',
+            icon: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`,
+            extra: sparkSvg
+          },
+          {
+            label: 'To Do & Active',
+            value: pending.length,
+            sub: `${todo.length} to do · ${inProg.length} active`,
+            iconBg: 'var(--cat-personal-bg)',
+            iconColor: 'var(--cat-personal)',
+            icon: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="3"/><path d="M8 12h8"/><path d="M8 8h5"/><path d="M8 16h3"/></svg>`,
+            badge: overdue.length > 0
+              ? `<span class="px-2 py-0.5 rounded-full text-xs font-medium tabular-nums" style="background: var(--st-overdue-bg); color: var(--st-overdue-fg);">${overdue.length} overdue</span>`
+              : `<span class="px-2 py-0.5 rounded-full text-xs font-medium tabular-nums" style="background: var(--st-todo-bg); color: var(--st-todo-fg);">${highPending.length} high</span>`
+          },
+          {
+            label: 'Completion Rate',
+            value: `${rate}%`,
+            sub: rate >= 75 ? 'Steady momentum' : rate >= 45 ? 'Making good progress' : 'Room to catch up',
+            iconBg: 'var(--cat-work-bg)',
+            iconColor: 'var(--cat-work)',
+            icon: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>`,
+            progress: rate
+          },
+          {
+            label: 'Focus Time Logged',
+            value: formatDuration(doneMins),
+            sub: `${avgPerDay}m/day avg · ${formatDuration(totalMins)} planned`,
+            iconBg: 'var(--cat-learning-bg)',
+            iconColor: 'var(--cat-learning)',
+            icon: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+            badge: `<span class="px-2 py-0.5 rounded-full text-xs font-medium tabular-nums" style="background: var(--v-primary-soft); color: var(--v-primary-soft-text);">${computeStreak()}d streak</span>`
+          }
+        ];
+
+        const grid = document.getElementById('kpiGrid');
+        grid.innerHTML = cards.map(c => `
+          <div class="v-card p-4 sm:p-5 flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl inline-flex items-center justify-center shrink-0" style="background: ${c.iconBg}; color: ${c.iconColor};">${c.icon}</span>
+                <span class="text-xs font-medium" style="color: var(--v-text-secondary);">${c.label}</span>
+              </div>
+              ${c.badge ? c.badge : ''}
+            </div>
+            <div class="flex items-end justify-between gap-2">
+              <div>
+                <div class="text-2xl font-semibold tracking-tight tabular-nums leading-none" style="color: var(--v-text);">${c.value}</div>
+                <p class="text-xs mt-1.5" style="color: var(--v-text-muted);">${c.sub}</p>
+              </div>
+              ${c.extra ? c.extra : ''}
+            </div>
+            ${typeof c.progress === 'number' ? `
+              <div class="w-full h-2 rounded-full overflow-hidden" style="background: var(--v-bg-accent);">
+                <div class="h-full rounded-full transition-all duration-300" style="width: ${c.progress}%; background: var(--v-primary);"></div>
+              </div>
+            ` : ''}
+          </div>
+        `).join('');
+      }
+
+      // Render Daily Stacked Bar Chart (SVG)
+      function renderTrendChart(list) {
+        const container = document.getElementById('trendChartContainer');
+        const map = new Map();
+
+        // Build full date buckets depending on range span
+        let start = state.dateFrom;
+        let end = state.dateTo;
+        if (state.rangePreset === 'all' && list.length) {
+          const sorted = list.map(a => a.date).sort();
+          start = sorted[0];
+          end = sorted[sorted.length - 1];
+        }
+
+        const totalDays = Math.max(1, Math.round((parseDate(end) - parseDate(start)) / 86400000) + 1);
+        const groupByWeek = totalDays > 35;
+
+        if (!groupByWeek) {
+          for (let i = 0; i < totalDays; i++) {
+            const iso = addDays(start, i);
+            map.set(iso, { key: iso, label: formatShortDate(iso), shortLabel: parseDate(iso).getDate().toString(), done: 0, inProg: 0, todo: 0, mins: 0 });
+          }
+          list.forEach(a => {
+            if (!map.has(a.date)) return;
+            const b = map.get(a.date);
+            if (a.status === 'Done') b.done++;
+            else if (a.status === 'In Progress') b.inProg++;
+            else b.todo++;
+            b.mins += Number(a.duration) || 0;
+          });
+        } else {
+          // Group into ~5-8 day chunks
+          const sortedDates = Array.from(new Set(list.map(a => a.date))).sort();
+          const bucketCount = Math.min(12, Math.max(4, Math.ceil(totalDays / 7)));
+          const chunk = Math.ceil(totalDays / bucketCount);
+          for (let i = 0; i < totalDays; i += chunk) {
+            const bStart = addDays(start, i);
+            const bEnd = addDays(start, Math.min(totalDays - 1, i + chunk - 1));
+            const key = `${bStart}_${bEnd}`;
+            map.set(key, { key, start: bStart, end: bEnd, label: `${formatShortDate(bStart)}–${formatShortDate(bEnd)}`, shortLabel: formatShortDate(bStart), done: 0, inProg: 0, todo: 0, mins: 0 });
+          }
+          list.forEach(a => {
+            for (const b of map.values()) {
+              if (a.date >= b.start && a.date <= b.end) {
+                if (a.status === 'Done') b.done++;
+                else if (a.status === 'In Progress') b.inProg++;
+                else b.todo++;
+                b.mins += Number(a.duration) || 0;
+                break;
+              }
+            }
+          });
+          void sortedDates;
+        }
+
+        const buckets = Array.from(map.values());
+        const maxVal = Math.max(3, ...buckets.map(b => b.done + b.inProg + b.todo));
+        const W = Math.max(540, buckets.length * (buckets.length <= 10 ? 52 : 22));
+        const H = 228;
+        const padL = 32, padR = 14, padT = 16, padB = 34;
+        const innerW = W - padL - padR;
+        const innerH = H - padT - padB;
+        const step = innerW / buckets.length;
+        const barW = Math.min(34, Math.max(8, step * 0.62));
+
+        // Horizontal gridlines
+        const ticks = Math.min(4, maxVal);
+        let gridSvg = '';
+        for (let t = 0; t <= ticks; t++) {
+          const val = Math.round((maxVal * t) / ticks);
+          const y = padT + innerH - (val / maxVal) * innerH;
+          gridSvg += `
+            <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--v-border)" stroke-dasharray="${t === 0 ? '' : '3 3'}" />
+            <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="12" fill="var(--v-text-muted)" style="font-variant-numeric: tabular-nums;">${val}</text>
+          `;
+        }
+
+        // Bars
+        const labelEvery = buckets.length > 20 ? 4 : buckets.length > 12 ? 2 : 1;
+        let barsSvg = '';
+        buckets.forEach((b, idx) => {
+          const total = b.done + b.inProg + b.todo;
+          const x = padL + idx * step + (step - barW) / 2;
+          const unitH = innerH / maxVal;
+
+          let curY = padT + innerH;
+          let rects = '';
+          const segments = [
+            { val: b.done, fill: 'var(--v-primary)' },
+            { val: b.inProg, fill: 'var(--cat-work)' },
+            { val: b.todo, fill: 'var(--cat-personal)' }
+          ].filter(s => s.val > 0);
+
+          segments.forEach((seg, sIdx) => {
+            const h = Math.max(3, seg.val * unitH);
+            curY -= h;
+            const rTop = sIdx === segments.length - 1 ? 4 : 1.5;
+            rects += `<rect x="${x}" y="${curY}" width="${barW}" height="${h - (sIdx > 0 ? 1.5 : 0)}" rx="${rTop}" fill="${seg.fill}" />`;
+          });
+
+          // Empty baseline tick
+          if (total === 0) {
+            rects = `<rect x="${x}" y="${padT + innerH - 2}" width="${barW}" height="2" rx="1" fill="var(--v-border-strong)" />`;
+          }
+
+          const showLbl = idx % labelEvery === 0 || idx === buckets.length - 1;
+          const lbl = showLbl
+            ? `<text x="${x + barW / 2}" y="${H - 10}" text-anchor="middle" font-size="12" fill="var(--v-text-muted)">${escapeHtml(b.shortLabel)}</text>`
+            : '';
+
+          barsSvg += `
+            <g class="trend-bar cursor-pointer" data-idx="${idx}">
+              <rect x="${padL + idx * step}" y="${padT}" width="${step}" height="${innerH}" fill="transparent" />
+              ${rects}
+              ${lbl}
+            </g>
+          `;
+        });
+
+        container.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block" style="min-width: ${Math.min(W, 480)}px;">${gridSvg}${barsSvg}</svg>`;
+
+        container.querySelectorAll('.trend-bar').forEach(el => {
+          const b = buckets[Number(el.dataset.idx)];
+          el.addEventListener('mouseenter', evt => {
+            el.style.opacity = '0.88';
+            showTooltip(evt, `
+              <div class="font-semibold mb-1">${escapeHtml(b.label)}</div>
+              <div class="flex justify-between gap-4"><span>Done</span><strong class="tabular-nums">${b.done}</strong></div>
+              <div class="flex justify-between gap-4"><span>In Progress</span><strong class="tabular-nums">${b.inProg}</strong></div>
+              <div class="flex justify-between gap-4"><span>To Do</span><strong class="tabular-nums">${b.todo}</strong></div>
+              <div class="mt-1 pt-1 flex justify-between gap-4" style="border-top: 1px solid var(--v-border); color: var(--v-text-muted);"><span>Logged</span><span class="tabular-nums">${formatDuration(b.mins)}</span></div>
+            `);
+          });
+          el.addEventListener('mousemove', moveTooltip);
+          el.addEventListener('mouseleave', () => {
+            el.style.opacity = '1';
+            hideTooltip();
+          });
+        });
+      }
+
+      // Render Category Donut Chart (SVG)
+      function renderDonutChart(dateList) {
+        const container = document.getElementById('donutChartContainer');
+        const counts = Object.keys(CATEGORIES).map(cat => ({
+          cat,
+          count: dateList.filter(a => a.category === cat).length,
+          done: dateList.filter(a => a.category === cat && a.status === 'Done').length
+        })).filter(c => c.count > 0).sort((a, b) => b.count - a.count);
+
+        const total = counts.reduce((s, c) => s + c.count, 0);
+        if (total === 0) {
+          container.innerHTML = `<div class="py-10 text-center text-xs" style="color: var(--v-text-muted);">No activities in this date range.</div>`;
+          return;
+        }
+
+        const r = 56, cx = 74, cy = 74, strokeW = 19;
+        const circ = 2 * Math.PI * r;
+        let offset = 0;
+
+        const segments = counts.map(c => {
+          const frac = c.count / total;
+          const dash = Math.max(0, frac * circ - 2.5);
+          const isSelected = state.categoryFilter === c.cat;
+          const opacity = state.categoryFilter === 'all' || isSelected ? 1 : 0.3;
+          const seg = `
+            <circle class="donut-seg cursor-pointer transition-opacity duration-150"
+              data-cat="${c.cat}" data-count="${c.count}" data-done="${c.done}"
+              cx="${cx}" cy="${cy}" r="${r}" fill="none"
+              stroke="${CATEGORIES[c.cat].color}"
+              stroke-width="${isSelected ? strokeW + 3 : strokeW}"
+              stroke-dasharray="${dash} ${circ}"
+              stroke-dashoffset="${-offset}"
+              stroke-linecap="butt"
+              opacity="${opacity}"
+              transform="rotate(-90 ${cx} ${cy})" />
+          `;
+          offset += frac * circ;
+          return seg;
+        }).join('');
+
+        const legendHtml = counts.map(c => {
+          const pct = Math.round((c.count / total) * 100);
+          const active = state.categoryFilter === c.cat;
+          return `
+            <button type="button" data-cat="${c.cat}" class="donut-legend w-full flex items-center justify-between gap-2 px-2 py-1 rounded-lg text-xs transition-colors text-left"
+              style="background: ${active ? 'var(--v-primary-soft)' : 'transparent'}; opacity: ${state.categoryFilter === 'all' || active ? 1 : 0.55};">
+              <span class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: ${CATEGORIES[c.cat].color};"></span>
+                <span class="truncate font-medium" style="color: var(--v-text);">${c.cat}</span>
+              </span>
+              <span class="tabular-nums shrink-0" style="color: var(--v-text-muted);">${c.count} <span class="opacity-70">(${pct}%)</span></span>
+            </button>
+          `;
+        }).join('');
+
+        const centerText = state.categoryFilter !== 'all'
+          ? { big: dateList.filter(a => a.category === state.categoryFilter).length, small: state.categoryFilter }
+          : { big: total, small: 'Activities' };
+
+        container.innerHTML = `
+          <div class="flex flex-col sm:flex-row lg:flex-col items-center gap-3">
+            <svg width="148" height="148" viewBox="0 0 148 148" class="shrink-0">
+              <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--v-bg-accent)" stroke-width="${strokeW}" />
+              ${segments}
+              <text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="22" font-weight="600" fill="var(--v-text)" style="font-variant-numeric: tabular-nums;">${centerText.big}</text>
+              <text x="${cx}" y="${cy + 16}" text-anchor="middle" font-size="12" fill="var(--v-text-muted)">${escapeHtml(centerText.small)}</text>
+            </svg>
+            <div class="w-full space-y-0.5">${legendHtml}</div>
+          </div>
+        `;
+
+        const toggleCat = (cat) => {
+          state.categoryFilter = state.categoryFilter === cat ? 'all' : cat;
+          document.getElementById('categoryFilterSelect').value = state.categoryFilter;
+          renderAll();
+        };
+
+        container.querySelectorAll('.donut-seg').forEach(seg => {
+          const cat = seg.dataset.cat;
+          seg.addEventListener('click', () => toggleCat(cat));
+          seg.addEventListener('mouseenter', evt => {
+            showTooltip(evt, `
+              <div class="font-semibold">${escapeHtml(cat)}</div>
+              <div>${seg.dataset.count} activities · ${seg.dataset.done} done</div>
+              <div class="mt-0.5" style="color: var(--v-text-muted);">Click to filter</div>
+            `);
+          });
+          seg.addEventListener('mousemove', moveTooltip);
+          seg.addEventListener('mouseleave', hideTooltip);
+        });
+
+        container.querySelectorAll('.donut-legend').forEach(btn => {
+          btn.addEventListener('click', () => toggleCat(btn.dataset.cat));
+        });
+      }
+
+      // Render December Consistency Heatmap
+      function renderHeatmap() {
+        const container = document.getElementById('heatmapContainer');
+        document.getElementById('streakBadge').textContent = `${computeStreak()}d streak`;
+
+        // Dec 1, 2026 is Tuesday (getDay() === 2)
+        const firstDayOffset = parseDate('2026-12-01').getDay(); // 0=Sun..6=Sat
+        const weekdays = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+
+        let html = `<div class="grid grid-cols-7 gap-1.5 text-center mb-1.5">`;
+        weekdays.forEach(w => {
+          html += `<span class="text-xs font-medium" style="color: var(--v-text-muted);">${w}</span>`;
+        });
+        html += `</div><div class="grid grid-cols-7 gap-1.5">`;
+
+        for (let i = 0; i < firstDayOffset; i++) {
+          html += `<div class="aspect-square"></div>`;
+        }
+
+        for (let day = 1; day <= 31; day++) {
+          const iso = `2026-12-${String(day).padStart(2, '0')}`;
+          const doneCount = state.activities.filter(a => a.date === iso && a.status === 'Done').length;
+          const totalCount = state.activities.filter(a => a.date === iso).length;
+          const level = doneCount === 0 ? 0 : doneCount === 1 ? 1 : doneCount === 2 ? 2 : doneCount === 3 ? 3 : 4;
+          const isToday = iso === TODAY;
+          html += `
+            <button type="button" class="hm-cell aspect-square rounded-md flex items-center justify-center text-xs tabular-nums transition-transform hover:scale-105 cursor-pointer"
+              data-date="${iso}" data-done="${doneCount}" data-total="${totalCount}"
+              style="background: var(--hm-${level}); color: ${level >= 3 ? '#ffffff' : 'var(--v-text-secondary)'}; ${isToday ? 'outline: 2px solid var(--v-text); outline-offset: 1px; font-weight: 700;' : ''}">
+              ${day}
+            </button>
+          `;
+        }
+        html += `</div>`;
+        container.innerHTML = html;
+
+        container.querySelectorAll('.hm-cell').forEach(cell => {
+          const iso = cell.dataset.date;
+          cell.addEventListener('mouseenter', evt => {
+            showTooltip(evt, `
+              <div class="font-semibold">${formatShortDate(iso)}, 2026</div>
+              <div>${cell.dataset.done} completed of ${cell.dataset.total}</div>
+              <div class="mt-0.5" style="color: var(--v-text-muted);">Click to view this day</div>
+            `);
+          });
+          cell.addEventListener('mousemove', moveTooltip);
+          cell.addEventListener('mouseleave', hideTooltip);
+          cell.addEventListener('click', () => {
+            state.rangePreset = 'custom';
+            state.dateFrom = iso;
+            state.dateTo = iso;
+            document.getElementById('dateFromInput').value = iso;
+            document.getElementById('dateToInput').value = iso;
+            updateRangeButtonsUI();
+            renderAll();
+          });
+        });
+      }
+
+      // Row HTML generator for both Overview and Activity Log tables
+      function buildTableRow(act) {
+        const done = act.status === 'Done';
+        const overdue = isOverdue(act);
+        const cat = CATEGORIES[act.category] || CATEGORIES.Personal;
+        const prio = PRIORITY_META[act.priority] || PRIORITY_META.Medium;
+        const statusStyle = done
+          ? 'background: var(--st-done-bg); color: var(--st-done-fg);'
+          : act.status === 'In Progress'
+            ? 'background: var(--st-progress-bg); color: var(--st-progress-fg);'
+            : overdue
+              ? 'background: var(--st-overdue-bg); color: var(--st-overdue-fg);'
+              : 'background: var(--st-todo-bg); color: var(--st-todo-fg);';
+
+        return `
+          <tr class="table-row-hover" style="border-bottom: 1px solid var(--v-border);">
+            <td class="py-3 pl-4 sm:pl-5 pr-2">
+              <button type="button" class="check-circle ${done ? 'checked' : ''} toggle-done-btn" data-id="${act.id}" title="${done ? 'Mark as To Do' : 'Mark as Done'}" aria-label="${done ? 'Mark as To Do' : 'Mark as Done'}">
+                ${done ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+              </button>
+            </td>
+            <td class="py-3 px-3 min-w-[200px] max-w-[340px]">
+              <div class="font-medium leading-snug ${done ? 'line-through opacity-65' : ''}" style="color: var(--v-text);">${escapeHtml(act.title)}</div>
+              ${act.notes ? `<div class="text-xs mt-0.5 truncate" style="color: var(--v-text-muted);">${escapeHtml(act.notes)}</div>` : ''}
+            </td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium" style="background: ${cat.bg}; color: ${cat.color};">
+                <span class="w-1.5 h-1.5 rounded-full" style="background: ${cat.color};"></span>
+                ${escapeHtml(act.category)}
+              </span>
+            </td>
+            <td class="py-3 px-3 whitespace-nowrap text-xs" style="color: var(--v-text-secondary);">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full" style="background: ${prio.dot};"></span>
+                ${prio.label}
+              </span>
+            </td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium" style="${statusStyle}">
+                ${overdue ? 'Overdue' : escapeHtml(act.status)}
+              </span>
+            </td>
+            <td class="py-3 px-3 whitespace-nowrap text-xs tabular-nums" style="color: ${overdue ? 'var(--st-overdue-fg)' : 'var(--v-text-secondary)'}; font-weight: ${overdue ? '600' : '400'};">
+              ${formatFriendlyDate(act.date)}
+            </td>
+            <td class="py-3 px-3 whitespace-nowrap text-xs text-right tabular-nums" style="color: var(--v-text-secondary);">
+              ${formatDuration(act.duration)}
+            </td>
+            <td class="py-3 pl-2 pr-4 sm:pr-5 whitespace-nowrap text-right">
+              <div class="inline-flex items-center gap-1">
+                <button type="button" class="edit-btn p-1.5 rounded-lg hover:opacity-80 transition-opacity" data-id="${act.id}" title="Edit activity" style="color: var(--v-text-muted);">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                </button>
+                <button type="button" class="delete-btn p-1.5 rounded-lg hover:opacity-80 transition-opacity" data-id="${act.id}" title="Delete activity" style="color: var(--v-text-muted);">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }
+
+      function bindTableEvents(tbody) {
+        tbody.querySelectorAll('.toggle-done-btn').forEach(btn => {
+          btn.addEventListener('click', () => toggleActivityDone(btn.dataset.id));
+        });
+        tbody.querySelectorAll('.edit-btn').forEach(btn => {
+          btn.addEventListener('click', () => openModal(btn.dataset.id));
+        });
+        tbody.querySelectorAll('.delete-btn').forEach(btn => {
+          btn.addEventListener('click', () => deleteActivity(btn.dataset.id));
+        });
+      }
+
+      function renderOverviewTable(filtered) {
+        const sorted = filtered.slice().sort((a, b) => b.date.localeCompare(a.date) || (a.status === 'Done') - (b.status === 'Done'));
+        const slice = sorted.slice(0, 8);
+        const tbody = document.getElementById('overviewTableBody');
+        document.getElementById('overviewTableCount').textContent = sorted.length === 0
+          ? 'No activities in this range'
+          : `Showing ${slice.length} of ${sorted.length} activities`;
+
+        if (slice.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-xs" style="color: var(--v-text-muted);">No activities found for this filter. Use Quick Add above to create one!</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = slice.map(buildTableRow).join('');
+        bindTableEvents(tbody);
+      }
+
+      function renderFullTable(filtered) {
+        const sorted = sortActivities(filtered);
+        const tbody = document.getElementById('fullTableBody');
+        const empty = document.getElementById('emptyTableState');
+        const totalMins = sorted.reduce((s, a) => s + (Number(a.duration) || 0), 0);
+
+        document.getElementById('fullTableCount').textContent = `${sorted.length} ${sorted.length === 1 ? 'activity' : 'activities'}`;
+        document.getElementById('fullTableDuration').textContent = `${formatDuration(totalMins)} total`;
+
+        document.querySelectorAll('.sort-ind').forEach(el => {
+          el.textContent = el.dataset.for === state.sortKey ? (state.sortDir === 'asc' ? '↑' : '↓') : '';
+        });
+
+        if (sorted.length === 0) {
+          tbody.innerHTML = '';
+          empty.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+        tbody.innerHTML = sorted.map(buildTableRow).join('');
+        bindTableEvents(tbody);
+      }
+
+      // Render Kanban Board
+      function renderBoard(filtered) {
+        const cols = [
+          { key: 'To Do', title: 'To Do', accent: 'var(--cat-personal)', bg: 'var(--st-todo-bg)', fg: 'var(--st-todo-fg)' },
+          { key: 'In Progress', title: 'In Progress', accent: 'var(--cat-work)', bg: 'var(--st-progress-bg)', fg: 'var(--st-progress-fg)' },
+          { key: 'Done', title: 'Done', accent: 'var(--v-primary)', bg: 'var(--st-done-bg)', fg: 'var(--st-done-fg)' }
+        ];
+        document.getElementById('boardSummary').textContent = `${filtered.length} activities shown in current date range`;
+
+        const grid = document.getElementById('kanbanGrid');
+        grid.innerHTML = cols.map((col, colIdx) => {
+          const items = filtered
+            .filter(a => a.status === col.key)
+            .sort((a, b) => (PRIORITY_META[b.priority]?.rank || 0) - (PRIORITY_META[a.priority]?.rank || 0) || b.date.localeCompare(a.date));
+
+          const cardsHtml = items.length === 0
+            ? `<div class="py-6 px-3 text-center text-xs rounded-xl border border-dashed" style="border-color: var(--v-border-strong); color: var(--v-text-muted);">Drop an activity here</div>`
+            : items.map(act => {
+                const cat = CATEGORIES[act.category] || CATEGORIES.Personal;
+                const prio = PRIORITY_META[act.priority] || PRIORITY_META.Medium;
+                const overdue = isOverdue(act);
+                const prevStatus = colIdx > 0 ? cols[colIdx - 1].key : null;
+                const nextStatus = colIdx < cols.length - 1 ? cols[colIdx + 1].key : null;
+                return `
+                  <article class="kanban-card p-3.5 space-y-2.5 cursor-grab active:cursor-grabbing" draggable="true" data-id="${act.id}">
+                    <div class="flex items-start justify-between gap-2">
+                      <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium" style="background: ${cat.bg}; color: ${cat.color};">${escapeHtml(act.category)}</span>
+                      <span class="inline-flex items-center gap-1 text-xs" style="color: var(--v-text-muted);">
+                        <span class="w-2 h-2 rounded-full" style="background: ${prio.dot};"></span>${prio.label}
+                      </span>
+                    </div>
+                    <div>
+                      <h3 class="text-sm font-medium leading-snug ${act.status === 'Done' ? 'line-through opacity-70' : ''}" style="color: var(--v-text);">${escapeHtml(act.title)}</h3>
+                      ${act.notes ? `<p class="text-xs mt-1 line-clamp-2" style="color: var(--v-text-muted);">${escapeHtml(act.notes)}</p>` : ''}
+                    </div>
+                    <div class="flex items-center justify-between pt-2 text-xs" style="border-top: 1px solid var(--v-border);">
+                      <span class="tabular-nums" style="color: ${overdue ? 'var(--st-overdue-fg)' : 'var(--v-text-muted)'}; font-weight: ${overdue ? '600' : '400'};">
+                        ${overdue ? 'Overdue · ' : ''}${formatFriendlyDate(act.date)} · ${formatDuration(act.duration)}
+                      </span>
+                      <div class="inline-flex items-center gap-1">
+                        ${prevStatus ? `<button type="button" class="move-btn px-1.5 py-0.5 rounded-md v-btn-secondary" data-id="${act.id}" data-status="${prevStatus}" title="Move to ${prevStatus}">←</button>` : ''}
+                        <button type="button" class="edit-btn px-1.5 py-0.5 rounded-md v-btn-secondary" data-id="${act.id}" title="Edit">Edit</button>
+                        ${nextStatus ? `<button type="button" class="move-btn px-1.5 py-0.5 rounded-md v-btn-secondary" data-id="${act.id}" data-status="${nextStatus}" title="Move to ${nextStatus}">→</button>` : ''}
+                      </div>
+                    </div>
+                  </article>
+                `;
+              }).join('');
+
+          return `
+            <div class="kanban-col rounded-2xl p-3 space-y-3 transition-colors" data-col-status="${col.key}" style="background: var(--v-bg-accent); border: 1px solid var(--v-border);">
+              <div class="flex items-center justify-between px-1">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full" style="background: ${col.accent};"></span>
+                  <h3 class="text-xs font-semibold uppercase tracking-wide" style="color: var(--v-text-secondary);">${col.title}</h3>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-xs font-semibold tabular-nums" style="background: ${col.bg}; color: ${col.fg};">${items.length}</span>
+              </div>
+              <div class="space-y-2.5 min-h-[80px]">${cardsHtml}</div>
+              <button type="button" class="col-add-btn w-full py-2 rounded-xl text-xs font-medium transition-colors" data-status="${col.key}" style="color: var(--v-text-secondary); border: 1px dashed var(--v-border-strong);">+ Add to ${col.title}</button>
+            </div>
+          `;
+        }).join('');
+
+        // Bind drag & drop + buttons
+        grid.querySelectorAll('.kanban-card').forEach(card => {
+          card.addEventListener('dragstart', () => {
+            draggedId = card.dataset.id;
+            card.classList.add('dragging');
+          });
+          card.addEventListener('dragend', () => {
+            card.classList.remove('dragging');
+            draggedId = null;
+            grid.querySelectorAll('.kanban-col').forEach(c => c.classList.remove('drag-over'));
+          });
+        });
+
+        grid.querySelectorAll('.kanban-col').forEach(col => {
+          col.addEventListener('dragover', e => {
+            e.preventDefault();
+            col.classList.add('drag-over');
+          });
+          col.addEventListener('dragleave', () => col.classList.remove('drag-over'));
+          col.addEventListener('drop', e => {
+            e.preventDefault();
+            col.classList.remove('drag-over');
+            if (draggedId) updateActivityStatus(draggedId, col.dataset.colStatus);
+          });
+        });
+
+        grid.querySelectorAll('.move-btn').forEach(btn => {
+          btn.addEventListener('click', () => updateActivityStatus(btn.dataset.id, btn.dataset.status));
+        });
+        grid.querySelectorAll('.edit-btn').forEach(btn => {
+          btn.addEventListener('click', () => openModal(btn.dataset.id));
+        });
+        grid.querySelectorAll('.col-add-btn').forEach(btn => {
+          btn.addEventListener('click', () => openModal(null, btn.dataset.status));
+        });
+      }
+
+      // Render Insights View
+      function renderInsights(list) {
+        // 1. Focus time by category bars
+        const catTotals = Object.keys(CATEGORIES).map(cat => {
+          const items = list.filter(a => a.category === cat);
+          const mins = items.reduce((s, a) => s + (Number(a.duration) || 0), 0);
+          const doneMins = items.filter(a => a.status === 'Done').reduce((s, a) => s + (Number(a.duration) || 0), 0);
+          return { cat, mins, doneMins, count: items.length };
+        }).sort((a, b) => b.mins - a.mins);
+        const maxMins = Math.max(60, ...catTotals.map(c => c.mins));
+
+        document.getElementById('categoryBarsContainer').innerHTML = catTotals.map(c => {
+          const pct = Math.round((c.mins / maxMins) * 100);
+          const donePct = c.mins ? Math.round((c.doneMins / c.mins) * 100) : 0;
+          return `
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-medium flex items-center gap-2" style="color: var(--v-text);">
+                  <span class="w-2.5 h-2.5 rounded-full" style="background: ${CATEGORIES[c.cat].color};"></span>
+                  ${c.cat}
+                  <span style="color: var(--v-text-muted);">(${c.count})</span>
+                </span>
+                <span class="tabular-nums" style="color: var(--v-text-secondary);">${formatDuration(c.mins)} · ${donePct}% done</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full overflow-hidden" style="background: var(--v-bg-accent);">
+                <div class="h-full rounded-full transition-all duration-300" style="width: ${pct}%; background: ${CATEGORIES[c.cat].color};"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // 2. Weekday rhythm chart (Sun..Sat)
+        const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const dayStats = days.map((name, idx) => {
+          const items = list.filter(a => parseDate(a.date).getDay() === idx);
+          return {
+            name,
+            done: items.filter(a => a.status === 'Done').length,
+            pending: items.filter(a => a.status !== 'Done').length,
+            mins: items.reduce((s, a) => s + (Number(a.duration) || 0), 0)
+          };
+        });
+        const maxDay = Math.max(3, ...dayStats.map(d => d.done + d.pending));
+        const W = 440, H = 215, padL = 28, padR = 12, padT = 16, padB = 30;
+        const innerW = W - padL - padR, innerH = H - padT - padB;
+        const step = innerW / 7, bw = 28;
+
+        let wdGrid = '';
+        for (let t = 0; t <= 3; t++) {
+          const v = Math.round((maxDay * t) / 3);
+          const y = padT + innerH - (v / maxDay) * innerH;
+          wdGrid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--v-border)" stroke-dasharray="${t === 0 ? '' : '3 3'}" />`;
+          wdGrid += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="12" fill="var(--v-text-muted)">${v}</text>`;
+        }
+        let wdBars = dayStats.map((d, i) => {
+          const x = padL + i * step + (step - bw) / 2;
+          const unitH = innerH / maxDay;
+          const hDone = d.done * unitH;
+          const hPend = d.pending * unitH;
+          return `
+            <g class="wd-bar cursor-pointer" data-idx="${i}">
+              ${d.done > 0 ? `<rect x="${x}" y="${padT + innerH - hDone}" width="${bw}" height="${hDone}" rx="4" fill="var(--v-primary)" />` : ''}
+              ${d.pending > 0 ? `<rect x="${x}" y="${padT + innerH - hDone - hPend - (d.done > 0 ? 2 : 0)}" width="${bw}" height="${hPend}" rx="4" fill="var(--cat-personal)" />` : ''}
+              <text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--v-text-muted)">${d.name}</text>
+            </g>
+          `;
+        }).join('');
+        const wdContainer = document.getElementById('weekdayChartContainer');
+        wdContainer.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block">${wdGrid}${wdBars}</svg>`;
+        wdContainer.querySelectorAll('.wd-bar').forEach(el => {
+          const d = dayStats[Number(el.dataset.idx)];
+          el.addEventListener('mouseenter', evt => showTooltip(evt, `
+            <div class="font-semibold">${d.name}</div>
+            <div>${d.done} done · ${d.pending} pending</div>
+            <div style="color: var(--v-text-muted);">${formatDuration(d.mins)} total</div>
+          `));
+          el.addEventListener('mousemove', moveTooltip);
+          el.addEventListener('mouseleave', hideTooltip);
+        });
+
+        // 3. Priority matrix
+        document.getElementById('priorityMatrixContainer').innerHTML = ['High', 'Medium', 'Low'].map(p => {
+          const items = list.filter(a => a.priority === p);
+          const done = items.filter(a => a.status === 'Done').length;
+          const pct = items.length ? Math.round((done / items.length) * 100) : 0;
+          return `
+            <div class="v-card-soft p-4 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5 text-xs font-semibold" style="color: var(--v-text);">
+                  <span class="w-2.5 h-2.5 rounded-full" style="background: ${PRIORITY_META[p].dot};"></span>${p}
+                </span>
+                <span class="text-xs font-semibold tabular-nums" style="color: var(--v-text-secondary);">${pct}%</span>
+              </div>
+              <div class="text-xl font-semibold tabular-nums" style="color: var(--v-text);">${done}<span class="text-sm font-normal" style="color: var(--v-text-muted);"> / ${items.length}</span></div>
+              <div class="w-full h-2 rounded-full overflow-hidden" style="background: var(--v-border);">
+                <div class="h-full rounded-full" style="width: ${pct}%; background: ${PRIORITY_META[p].dot};"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // 4. Highlights card
+        const topCat = catTotals[0];
+        const doneByDate = {};
+        list.filter(a => a.status === 'Done').forEach(a => { doneByDate[a.date] = (doneByDate[a.date] || 0) + 1; });
+        const bestDayEntry = Object.entries(doneByDate).sort((a, b) => b[1] - a[1])[0];
+        document.getElementById('highlightsCard').innerHTML = `
+          <div>
+            <h2 class="text-sm font-semibold" style="color: var(--v-text);">Personal Highlights</h2>
+            <p class="text-xs mt-0.5 mb-4" style="color: var(--v-text-muted);">Snapshot from your activity</p>
+            <div class="space-y-3 text-xs">
+              <div class="flex items-center justify-between py-2" style="border-bottom: 1px solid var(--v-border);">
+                <span style="color: var(--v-text-secondary);">Current streak</span>
+                <strong class="tabular-nums" style="color: var(--v-primary);">${computeStreak()} days</strong>
+              </div>
+              <div class="flex items-center justify-between py-2" style="border-bottom: 1px solid var(--v-border);">
+                <span style="color: var(--v-text-secondary);">Top category</span>
+                <strong style="color: var(--v-text);">${topCat && topCat.mins > 0 ? `${topCat.cat} (${formatDuration(topCat.mins)})` : '—'}</strong>
+              </div>
+              <div class="flex items-center justify-between py-2">
+                <span style="color: var(--v-text-secondary);">Most productive day</span>
+                <strong class="tabular-nums" style="color: var(--v-text);">${bestDayEntry ? `${formatShortDate(bestDayEntry[0])} (${bestDayEntry[1]} done)` : '—'}</strong>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 text-xs rounded-xl px-3 py-2.5" style="background: var(--v-primary-soft); color: var(--v-primary-soft-text);">
+            Tip: Balance high-priority tasks with short Health or Creative resets to protect your streak.
+          </div>
+        `;
+      }
+
+      // CRUD operations
+      function toggleActivityDone(id) {
+        const act = state.activities.find(a => a.id === id);
+        if (!act) return;
+        const prevStatus = act.status;
+        act.status = act.status === 'Done' ? 'To Do' : 'Done';
+        saveActivities();
+        renderAll();
+        showToast(
+          act.status === 'Done' ? `Completed "${act.title}"` : `Moved "${act.title}" to To Do`,
+          () => {
+            act.status = prevStatus;
+            saveActivities();
+            renderAll();
+          }
+        );
+      }
+
+      function updateActivityStatus(id, newStatus) {
+        const act = state.activities.find(a => a.id === id);
+        if (!act || act.status === newStatus) return;
+        const prevStatus = act.status;
+        act.status = newStatus;
+        saveActivities();
+        renderAll();
+        showToast(`Moved to ${newStatus}`, () => {
+          act.status = prevStatus;
+          saveActivities();
+          renderAll();
+        });
+      }
+
+      function deleteActivity(id) {
+        const idx = state.activities.findIndex(a => a.id === id);
+        if (idx === -1) return;
+        const removed = state.activities.splice(idx, 1)[0];
+        saveActivities();
+        renderAll();
+        lastUndoAction = removed;
+        showToast(`Deleted "${removed.title}"`, () => {
+          if (lastUndoAction) {
+            state.activities.splice(idx, 0, lastUndoAction);
+            lastUndoAction = null;
+            saveActivities();
+            renderAll();
+          }
+        });
+      }
+
+      // Modal management
+      const modal = document.getElementById('activityModal');
+      function openModal(id = null, defaultStatus = 'To Do') {
+        const delBtn = document.getElementById('modalDeleteBtn');
+        if (id) {
+          const act = state.activities.find(a => a.id === id);
+          if (!act) return;
+          document.getElementById('modalTitle').textContent = 'Edit Activity';
+          document.getElementById('formId').value = act.id;
+          document.getElementById('formTitle').value = act.title;
+          document.getElementById('formStatus').value = act.status;
+          document.getElementById('formCategory').value = act.category;
+          document.getElementById('formPriority').value = act.priority;
+          document.getElementById('formDate').value = act.date;
+          document.getElementById('formDuration').value = act.duration;
+          document.getElementById('formNotes').value = act.notes || '';
+          delBtn.classList.remove('hidden');
+        } else {
+          document.getElementById('modalTitle').textContent = 'Add New Activity';
+          document.getElementById('formId').value = '';
+          document.getElementById('formTitle').value = '';
+          document.getElementById('formStatus').value = defaultStatus;
+          document.getElementById('formCategory').value = state.categoryFilter !== 'all' ? state.categoryFilter : 'Personal';
+          document.getElementById('formPriority').value = 'Medium';
+          document.getElementById('formDate').value = TODAY;
+          document.getElementById('formDuration').value = 30;
+          document.getElementById('formNotes').value = '';
+          delBtn.classList.add('hidden');
+        }
+        modal.classList.remove('hidden');
+        setTimeout(() => document.getElementById('formTitle').focus(), 40);
+      }
+
+      function closeModal() {
+        modal.classList.add('hidden');
+      }
+
+      // CSV export
+      function exportCsv() {
+        const rows = sortActivities(getFilteredActivities(true));
+        const headers = ['Title', 'Status', 'Category', 'Priority', 'Date', 'Duration (min)', 'Notes'];
+        const csvLines = [headers.join(',')].concat(
+          rows.map(a => [
+            a.title, a.status, a.category, a.priority, a.date, a.duration, a.notes || ''
+          ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))
+        );
+        const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `verdant-activities-${state.dateFrom}-to-${state.dateTo}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        showToast(`Exported ${rows.length} activities to CSV`);
+      }
+
+      // Tab switcher
+      function switchTab(tab) {
+        state.tab = tab;
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+          const active = btn.dataset.tab === tab;
+          btn.classList.toggle('tab-pill-active', active);
+          btn.style.color = active ? 'var(--v-text)' : 'var(--v-text-secondary)';
+        });
+        ['overview', 'activities', 'board', 'insights'].forEach(t => {
+          document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        });
+        renderAll();
+      }
+
+      function syncStatusFilterBtns() {
+        document.querySelectorAll('.status-filter-btn').forEach(btn => {
+          const active = btn.dataset.statusFilter === state.statusFilter;
+          btn.classList.toggle('tab-pill-active', active);
+          btn.style.color = active ? 'var(--v-text)' : 'var(--v-text-secondary)';
+        });
+      }
+
+      // Main Render
+      function renderAll() {
+        const dateList = getDateFilteredActivities();
+        const catScoped = dateList.filter(a => state.categoryFilter === 'all' || a.category === state.categoryFilter);
+        const fullFiltered = getFilteredActivities(true);
+
+        renderActiveFilters();
+        renderKPIs(catScoped);
+        renderTrendChart(catScoped);
+        renderDonutChart(dateList);
+        renderHeatmap();
+        renderOverviewTable(catScoped);
+        renderFullTable(fullFiltered);
+        renderBoard(catScoped);
+        renderInsights(catScoped);
+      }
+
+      // Event Wiring
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      document.getElementById('viewAllActivitiesBtn').addEventListener('click', () => switchTab('activities'));
+
+      document.querySelectorAll('.range-btn').forEach(btn => {
+        btn.addEventListener('click', () => setPresetRange(btn.dataset.range));
+      });
+
+      document.getElementById('customDateToggle').addEventListener('click', () => {
+        document.getElementById('customDatePanel').classList.toggle('hidden');
+      });
+      document.getElementById('closeCustomDateBtn').addEventListener('click', () => {
+        document.getElementById('customDatePanel').classList.add('hidden');
+      });
+      document.getElementById('applyCustomDateBtn').addEventListener('click', () => {
+        const f = document.getElementById('dateFromInput').value;
+        const t = document.getElementById('dateToInput').value;
+        if (!f || !t) return;
+        state.dateFrom = f <= t ? f : t;
+        state.dateTo = f <= t ? t : f;
+        state.rangePreset = 'custom';
+        updateRangeButtonsUI();
+        document.getElementById('customDatePanel').classList.add('hidden');
+        renderAll();
+      });
+
+      document.getElementById('clearAllFiltersBtn').addEventListener('click', () => {
+        state.categoryFilter = 'all';
+        state.statusFilter = 'all';
+        state.priorityFilter = 'all';
+        state.search = '';
+        document.getElementById('categoryFilterSelect').value = 'all';
+        document.getElementById('priorityFilterSelect').value = 'all';
+        document.getElementById('searchInput').value = '';
+        syncStatusFilterBtns();
+        renderAll();
+      });
+
+      // Quick Add Form
+      document.getElementById('quickDate').value = TODAY;
+      document.getElementById('quickAddForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const title = document.getElementById('quickTitle').value.trim();
+        if (!title) return;
+        const newAct = {
+          id: 'a_' + Date.now(),
+          title,
+          status: document.getElementById('quickStatus').value,
+          category: document.getElementById('quickCategory').value,
+          priority: document.getElementById('quickPriority').value,
+          date: document.getElementById('quickDate').value || TODAY,
+          duration: Math.max(5, parseInt(document.getElementById('quickDuration').value, 10) || 30),
+          notes: ''
+        };
+        state.activities.unshift(newAct);
+        saveActivities();
+        document.getElementById('quickTitle').value = '';
+        renderAll();
+        showToast(`Added "${newAct.title}"`);
+      });
+
+      // Activity Log Filters
+      document.getElementById('searchInput').addEventListener('input', e => {
+        state.search = e.target.value;
+        renderAll();
+      });
+      document.querySelectorAll('.status-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.statusFilter = btn.dataset.statusFilter;
+          syncStatusFilterBtns();
+          renderAll();
+        });
+      });
+      document.getElementById('categoryFilterSelect').addEventListener('change', e => {
+        state.categoryFilter = e.target.value;
+        renderAll();
+      });
+      document.getElementById('priorityFilterSelect').addEventListener('change', e => {
+        state.priorityFilter = e.target.value;
+        renderAll();
+      });
+
+      // Sortable headers
+      document.querySelectorAll('.sort-header').forEach(th => {
+        th.addEventListener('click', () => {
+          const key = th.dataset.sort;
+          if (state.sortKey === key) state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+          else {
+            state.sortKey = key;
+            state.sortDir = key === 'title' || key === 'category' ? 'asc' : 'desc';
+          }
+          renderAll();
+        });
+      });
+
+      // Modal Events
+      document.getElementById('openAddModalBtn').addEventListener('click', () => openModal(null));
+      document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+      document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+      modal.addEventListener('click', e => {
+        if (e.target === modal) closeModal();
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
+      });
+
+      document.getElementById('modalForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const id = document.getElementById('formId').value;
+        const payload = {
+          title: document.getElementById('formTitle').value.trim(),
+          status: document.getElementById('formStatus').value,
+          category: document.getElementById('formCategory').value,
+          priority: document.getElementById('formPriority').value,
+          date: document.getElementById('formDate').value || TODAY,
+          duration: Math.max(5, parseInt(document.getElementById('formDuration').value, 10) || 30),
+          notes: document.getElementById('formNotes').value.trim()
+        };
+        if (!payload.title) return;
+        if (id) {
+          const existing = state.activities.find(a => a.id === id);
+          if (existing) Object.assign(existing, payload);
+          showToast(`Updated "${payload.title}"`);
+        } else {
+          state.activities.unshift({ id: 'a_' + Date.now(), ...payload });
+          showToast(`Added "${payload.title}"`);
+        }
+        saveActivities();
+        closeModal();
+        renderAll();
+      });
+
+      document.getElementById('modalDeleteBtn').addEventListener('click', () => {
+        const id = document.getElementById('formId').value;
+        if (id) {
+          closeModal();
+          deleteActivity(id);
+        }
+      });
+
+      // Header utility buttons
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        state.dark = !state.dark;
+        try { localStorage.setItem(THEME_KEY, state.dark ? 'dark' : 'light'); } catch (_) {}
+        applyTheme();
+      });
+      document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
+      document.getElementById('resetDemoBtn').addEventListener('click', () => {
+        state.activities = SAMPLE_ACTIVITIES.map(a => ({ ...a }));
+        saveActivities();
+        setPresetRange('30d');
+        showToast('Sample dataset restored');
+      });
+
+      // Initialize
+      applyTheme();
+      document.getElementById('dateFromInput').value = state.dateFrom;
+      document.getElementById('dateToInput').value = state.dateTo;
+      updateRangeButtonsUI();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
