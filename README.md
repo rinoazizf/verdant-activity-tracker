@@ -15,6 +15,14 @@ Hosted via GitHub Pages: `https://rinoazizf.github.io/verdant-activity-tracker/`
 - **Light & Dark Sage Themes**: Toggle seamlessly from the top header.
 - **Local Storage + CSV Export**: Data persists per browser in `localStorage` with Undo toasts and CSV export.
 
-## Optional Cloud Sync
+## Cloud Sync (Firebase Firestore)
 
-Right now data is stored locally in each device's browser. To sync activities across phone and laptop, Firebase Firestore (or Supabase) can be connected on top of this static site.
+Click the **Local / Sync** button in the top header to connect a free Firebase project for real-time cross-device sync (secured by Google Sign-In and per-user Firestore rules):
+
+1. Create a free project at `https://console.firebase.google.com`.
+2. Enable **Authentication → Google Sign-In**, and add `rinoazizf.github.io` under **Authorized domains**.
+3. Create a **Firestore Database** and publish the per-user rules shown inside the dashboard's **Cloud Sync** modal.
+4. Register a **Web app (`</>`)**, copy the `firebaseConfig` snippet, paste it into the dashboard, and click **Save & Connect**.
+5. Click **Copy Phone Setup Link** to configure your phone or second device in one tap, then sign in with the same Google account.
+
+Manual **Export JSON / Import JSON** backup buttons are also included inside the Cloud Sync modal.

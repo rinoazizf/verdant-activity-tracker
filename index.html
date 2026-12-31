@@ -314,6 +314,11 @@
             <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
             <svg id="themeIconSun" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
           </button>
+          <button id="cloudSyncBtn" type="button" class="v-btn-secondary h-9 px-3 text-xs font-medium inline-flex items-center gap-1.5" title="Cloud sync settings (Firebase)">
+            <span id="cloudStatusDot" class="w-2 h-2 rounded-full shrink-0" style="background: var(--v-text-muted);"></span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+            <span id="cloudStatusLabel" class="hidden sm:inline">Local</span>
+          </button>
           <button id="exportCsvBtn" type="button" class="v-btn-secondary h-9 px-3 text-xs font-medium inline-flex items-center gap-1.5" title="Export filtered activities to CSV">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
             <span class="hidden sm:inline">Export CSV</span>
@@ -700,6 +705,113 @@
           </div>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Cloud Sync Modal -->
+  <div id="syncModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+    <div class="v-card w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden" style="box-shadow: var(--v-shadow-lg);">
+      <div class="px-5 py-4 flex items-center justify-between shrink-0" style="border-bottom: 1px solid var(--v-border); background: var(--v-card-soft);">
+        <div>
+          <h2 id="syncModalTitle" class="text-base font-semibold" style="color: var(--v-text);">Cloud Sync (Firebase)</h2>
+          <p class="text-xs mt-0.5" style="color: var(--v-text-muted);">Sync your activities in real time across phone, tablet, and laptop</p>
+        </div>
+        <button id="closeSyncModalBtn" type="button" class="v-btn-secondary h-8 w-8 inline-flex items-center justify-center" aria-label="Close sync modal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto text-xs">
+        <!-- Status Banner -->
+        <div id="syncBanner" class="v-card-soft p-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span id="syncBannerDot" class="w-2.5 h-2.5 rounded-full shrink-0" style="background: var(--v-text-muted);"></span>
+            <div class="min-w-0">
+              <div id="syncBannerTitle" class="font-semibold" style="color: var(--v-text);">Not connected (Local storage only)</div>
+              <div id="syncBannerSub" class="truncate" style="color: var(--v-text-muted);">Changes stay in this browser until Firebase is connected.</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="googleSignInBtn" type="button" class="hidden v-btn-primary px-3 py-1.5 text-xs font-medium">Sign in with Google</button>
+            <button id="googleSignOutBtn" type="button" class="hidden v-btn-secondary px-3 py-1.5 text-xs font-medium">Sign out</button>
+          </div>
+        </div>
+
+        <!-- Error Alert -->
+        <div id="syncErrorBox" class="hidden rounded-xl p-3" style="background: var(--st-overdue-bg); color: var(--st-overdue-fg);"></div>
+
+        <!-- Connected Actions -->
+        <div id="syncConnectedPanel" class="hidden space-y-2.5">
+          <div class="flex flex-wrap gap-2">
+            <button id="pushLocalBtn" type="button" class="v-btn-secondary px-3 py-2 text-xs font-medium inline-flex items-center gap-1.5">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+              Upload local activities to cloud
+            </button>
+            <button id="copySetupLinkBtn" type="button" class="v-btn-primary px-3 py-2 text-xs font-medium inline-flex items-center gap-1.5">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              Copy Phone Setup Link
+            </button>
+          </div>
+          <p style="color: var(--v-text-muted);">Open the setup link on your phone, then sign in with the same Google account to sync live across both devices.</p>
+        </div>
+
+        <!-- Firebase Config Input -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="firebaseConfigInput" class="font-semibold" style="color: var(--v-text);">Firebase Web Config</label>
+            <button id="clearFirebaseConfigBtn" type="button" class="hidden underline underline-offset-2 font-medium" style="color: var(--st-overdue-fg);">Remove config</button>
+          </div>
+          <textarea id="firebaseConfigInput" rows="5" class="v-input w-full p-2.5 font-mono text-xs resize-y" placeholder='Paste JSON or the JS snippet from Firebase Console, e.g.:&#10;const firebaseConfig = {&#10;  apiKey: "...",&#10;  authDomain: "your-app.firebaseapp.com",&#10;  projectId: "your-app",&#10;  appId: "1:..."&#10;};'></textarea>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span style="color: var(--v-text-muted);">Stored only in your browser. Data is secured by Google Sign-In + Firestore Rules.</span>
+            <button id="saveFirebaseConfigBtn" type="button" class="v-btn-primary px-3.5 py-1.5 text-xs font-medium">Save &amp; Connect</button>
+          </div>
+        </div>
+
+        <!-- Quick Setup Steps -->
+        <details class="v-card-soft p-3.5 group" id="syncGuideDetails">
+          <summary class="cursor-pointer font-semibold select-none list-none flex items-center justify-between" style="color: var(--v-text);">
+            <span>Quick 2-minute Firebase setup guide</span>
+            <span class="opacity-70">▾</span>
+          </summary>
+          <ol class="mt-3 space-y-2 list-decimal list-inside leading-relaxed" style="color: var(--v-text-secondary);">
+            <li>Go to <strong>console.firebase.google.com</strong> → Create a free project.</li>
+            <li>Open <strong>Authentication → Sign-in method</strong> → Enable <strong>Google</strong>.</li>
+            <li>Under <strong>Authentication → Settings → Authorized domains</strong>, add <code class="px-1 py-0.5 rounded" style="background: var(--v-bg-accent);">rinoazizf.github.io</code>.</li>
+            <li>Open <strong>Firestore Database</strong> → Create database (production mode).</li>
+            <li>In <strong>Firestore → Rules</strong>, paste these rules and click <strong>Publish</strong>:
+              <div class="mt-1.5 relative">
+                <pre id="firestoreRulesCode" class="p-2.5 rounded-lg overflow-x-auto font-mono text-[11px] leading-snug" style="background: var(--v-bg-accent); color: var(--v-text);">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/activities/{activityId} {
+      allow read, write: if request.auth != null
+        && request.auth.uid == userId;
+    }
+  }
+}</pre>
+                <button id="copyRulesBtn" type="button" class="v-btn-secondary absolute top-1.5 right-1.5 px-2 py-0.5 text-[11px] font-medium">Copy</button>
+              </div>
+            </li>
+            <li>In <strong>Project Settings → General → Your apps</strong>, add a <strong>Web app (&lt;/&gt;)</strong>, copy the <code class="px-1 py-0.5 rounded" style="background: var(--v-bg-accent);">firebaseConfig</code>, and paste it above.</li>
+          </ol>
+        </details>
+
+        <!-- Manual JSON Backup Fallback -->
+        <div class="pt-3 flex flex-wrap items-center justify-between gap-2" style="border-top: 1px solid var(--v-border);">
+          <div>
+            <div class="font-semibold" style="color: var(--v-text);">Manual Backup (JSON)</div>
+            <div style="color: var(--v-text-muted);">Export or import all activities without Firebase</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="exportJsonBtn" type="button" class="v-btn-secondary px-3 py-1.5 text-xs font-medium">Export JSON</button>
+            <label class="v-btn-secondary px-3 py-1.5 text-xs font-medium cursor-pointer inline-flex items-center">
+              Import JSON
+              <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1808,18 +1920,30 @@
       }
 
       // CRUD operations
+      function syncUpsert(act) {
+        if (window.VerdantCloud && window.VerdantCloud.upsert) window.VerdantCloud.upsert(act);
+      }
+      function syncDelete(id) {
+        if (window.VerdantCloud && window.VerdantCloud.remove) window.VerdantCloud.remove(id);
+      }
+      function syncReplaceAll(list) {
+        if (window.VerdantCloud && window.VerdantCloud.replaceAll) window.VerdantCloud.replaceAll(list);
+      }
+
       function toggleActivityDone(id) {
         const act = state.activities.find(a => a.id === id);
         if (!act) return;
         const prevStatus = act.status;
         act.status = act.status === 'Done' ? 'To Do' : 'Done';
         saveActivities();
+        syncUpsert(act);
         renderAll();
         showToast(
           act.status === 'Done' ? `Completed "${act.title}"` : `Moved "${act.title}" to To Do`,
           () => {
             act.status = prevStatus;
             saveActivities();
+            syncUpsert(act);
             renderAll();
           }
         );
@@ -1831,10 +1955,12 @@
         const prevStatus = act.status;
         act.status = newStatus;
         saveActivities();
+        syncUpsert(act);
         renderAll();
         showToast(`Moved to ${newStatus}`, () => {
           act.status = prevStatus;
           saveActivities();
+          syncUpsert(act);
           renderAll();
         });
       }
@@ -1844,11 +1970,13 @@
         if (idx === -1) return;
         const removed = state.activities.splice(idx, 1)[0];
         saveActivities();
+        syncDelete(id);
         renderAll();
         lastUndoAction = removed;
         showToast(`Deleted "${removed.title}"`, () => {
           if (lastUndoAction) {
             state.activities.splice(idx, 0, lastUndoAction);
+            syncUpsert(lastUndoAction);
             lastUndoAction = null;
             saveActivities();
             renderAll();
@@ -2011,6 +2139,7 @@
         };
         state.activities.unshift(newAct);
         saveActivities();
+        syncUpsert(newAct);
         document.getElementById('quickTitle').value = '';
         renderAll();
         showToast(`Added "${newAct.title}"`);
@@ -2074,15 +2203,21 @@
           notes: document.getElementById('formNotes').value.trim()
         };
         if (!payload.title) return;
+        let savedAct = null;
         if (id) {
           const existing = state.activities.find(a => a.id === id);
-          if (existing) Object.assign(existing, payload);
+          if (existing) {
+            Object.assign(existing, payload);
+            savedAct = existing;
+          }
           showToast(`Updated "${payload.title}"`);
         } else {
-          state.activities.unshift({ id: 'a_' + Date.now(), ...payload });
+          savedAct = { id: 'a_' + Date.now(), ...payload };
+          state.activities.unshift(savedAct);
           showToast(`Added "${payload.title}"`);
         }
         saveActivities();
+        if (savedAct) syncUpsert(savedAct);
         closeModal();
         renderAll();
       });
@@ -2105,9 +2240,24 @@
       document.getElementById('resetDemoBtn').addEventListener('click', () => {
         state.activities = SAMPLE_ACTIVITIES.map(a => ({ ...a }));
         saveActivities();
+        syncReplaceAll(state.activities);
         setPresetRange('30d');
         showToast('Sample dataset restored');
       });
+
+      // Bridge for optional Firebase Cloud Sync & JSON backup module
+      window.VerdantApp = {
+        getActivities: () => state.activities.slice(),
+        setActivities: (list) => {
+          state.activities = Array.isArray(list) ? list : [];
+          saveActivities();
+          renderAll();
+        },
+        showToast,
+        saveActivities,
+        renderAll,
+        syncReplaceAll
+      };
 
       // Initialize
       applyTheme();
@@ -2116,6 +2266,434 @@
       updateRangeButtonsUI();
       renderAll();
     })();
+  </script>
+
+  <!-- Firebase Firestore Real-Time Cloud Sync Module -->
+  <script type="module">
+    const FB_CONFIG_KEY = 'verdant_firebase_config_v1';
+    const FB_VERSION = '11.1.0';
+
+    const syncModal = document.getElementById('syncModal');
+    const cloudSyncBtn = document.getElementById('cloudSyncBtn');
+    const cloudStatusDot = document.getElementById('cloudStatusDot');
+    const cloudStatusLabel = document.getElementById('cloudStatusLabel');
+    const syncBannerDot = document.getElementById('syncBannerDot');
+    const syncBannerTitle = document.getElementById('syncBannerTitle');
+    const syncBannerSub = document.getElementById('syncBannerSub');
+    const syncErrorBox = document.getElementById('syncErrorBox');
+    const googleSignInBtn = document.getElementById('googleSignInBtn');
+    const googleSignOutBtn = document.getElementById('googleSignOutBtn');
+    const syncConnectedPanel = document.getElementById('syncConnectedPanel');
+    const firebaseConfigInput = document.getElementById('firebaseConfigInput');
+    const saveFirebaseConfigBtn = document.getElementById('saveFirebaseConfigBtn');
+    const clearFirebaseConfigBtn = document.getElementById('clearFirebaseConfigBtn');
+    const pushLocalBtn = document.getElementById('pushLocalBtn');
+    const copySetupLinkBtn = document.getElementById('copySetupLinkBtn');
+    const copyRulesBtn = document.getElementById('copyRulesBtn');
+    const exportJsonBtn = document.getElementById('exportJsonBtn');
+    const importJsonInput = document.getElementById('importJsonInput');
+
+    let fbModules = null;
+    let fbApp = null;
+    let fbAuth = null;
+    let fbDb = null;
+    let currentUser = null;
+    let unsubscribeSnapshot = null;
+    let currentConfig = null;
+    let hasReceivedFirstSnapshot = false;
+
+    function setSyncStatus(mode, title, sub, errMsg = '') {
+      const colors = {
+        local:  'var(--v-text-muted)',
+        warn:   '#c28d38',
+        synced: 'var(--v-primary)',
+        error:  '#c25e52'
+      };
+      const labels = {
+        local:  'Local',
+        warn:   'Sign in',
+        synced: 'Synced',
+        error:  'Sync err'
+      };
+      const c = colors[mode] || colors.local;
+      cloudStatusDot.style.background = c;
+      cloudStatusLabel.textContent = labels[mode] || 'Local';
+      syncBannerDot.style.background = c;
+      syncBannerTitle.textContent = title;
+      syncBannerSub.textContent = sub;
+
+      if (errMsg) {
+        syncErrorBox.textContent = errMsg;
+        syncErrorBox.classList.remove('hidden');
+      } else {
+        syncErrorBox.textContent = '';
+        syncErrorBox.classList.add('hidden');
+      }
+    }
+
+    function openSyncModal() {
+      syncModal.classList.remove('hidden');
+    }
+    function closeSyncModal() {
+      syncModal.classList.add('hidden');
+    }
+
+    cloudSyncBtn.addEventListener('click', openSyncModal);
+    document.getElementById('closeSyncModalBtn').addEventListener('click', closeSyncModal);
+    syncModal.addEventListener('click', e => {
+      if (e.target === syncModal) closeSyncModal();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !syncModal.classList.contains('hidden')) closeSyncModal();
+    });
+
+    // Safe parser: accepts JSON OR JS snippet `const firebaseConfig = { apiKey: "...", ... };`
+    function parseFirebaseConfig(raw) {
+      const text = (raw || '').trim();
+      if (!text) return null;
+      // Attempt strict JSON parse first
+      try {
+        const obj = JSON.parse(text);
+        if (obj && obj.apiKey && obj.projectId && obj.authDomain) return obj;
+      } catch (_) {}
+      // Extract known Firebase web config fields safely via regex (no eval)
+      const fields = ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId', 'measurementId'];
+      const cfg = {};
+      for (const f of fields) {
+        const re = new RegExp(`['"]?${f}['"]?\\s*:\\s*['"]([^'"]+)['"]`);
+        const m = text.match(re);
+        if (m) cfg[f] = m[1].trim();
+      }
+      if (cfg.apiKey && cfg.projectId && cfg.authDomain) return cfg;
+      return null;
+    }
+
+    function loadSavedConfig() {
+      // Check URL hash #fb=... first (for 1-tap phone setup link)
+      try {
+        const hash = window.location.hash || '';
+        if (hash.startsWith('#fb=')) {
+          const encoded = hash.slice(4);
+          const decoded = atob(encoded.replace(/-/g, '+').replace(/_/g, '/'));
+          const parsed = parseFirebaseConfig(decoded);
+          if (parsed) {
+            localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(parsed));
+            history.replaceState(null, '', window.location.pathname + window.location.search);
+            window.VerdantApp.showToast('Firebase config loaded from setup link! Tap Cloud → Sign in.');
+            setTimeout(() => openSyncModal(), 250);
+            return parsed;
+          }
+        }
+      } catch (_) {}
+      try {
+        const raw = localStorage.getItem(FB_CONFIG_KEY);
+        if (!raw) return null;
+        return parseFirebaseConfig(raw);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    async function loadFirebaseModules() {
+      if (fbModules) return fbModules;
+      const [appMod, authMod, fsMod] = await Promise.all([
+        import(`https://www.gstatic.com/firebasejs/${FB_VERSION}/firebase-app.js`),
+        import(`https://www.gstatic.com/firebasejs/${FB_VERSION}/firebase-auth.js`),
+        import(`https://www.gstatic.com/firebasejs/${FB_VERSION}/firebase-firestore.js`)
+      ]);
+      fbModules = { ...appMod, ...authMod, ...fsMod };
+      return fbModules;
+    }
+
+    function sanitizeActivity(act) {
+      return {
+        id: String(act.id),
+        title: String(act.title || '').trim(),
+        category: String(act.category || 'Personal'),
+        status: ['To Do', 'In Progress', 'Done'].includes(act.status) ? act.status : 'To Do',
+        priority: ['High', 'Medium', 'Low'].includes(act.priority) ? act.priority : 'Medium',
+        date: String(act.date || '2026-12-31'),
+        duration: Math.max(5, Number(act.duration) || 30),
+        notes: String(act.notes || '')
+      };
+    }
+
+    async function pushAllToCloud(list) {
+      if (!fbDb || !currentUser || !fbModules) return;
+      const { doc, writeBatch, getDocs, collection } = fbModules;
+      const colRef = collection(fbDb, 'users', currentUser.uid, 'activities');
+      const existingSnap = await getDocs(colRef);
+      const keepIds = new Set(list.map(a => String(a.id)));
+
+      const batch = writeBatch(fbDb);
+      // Delete cloud docs not in new list
+      existingSnap.forEach(d => {
+        if (!keepIds.has(d.id)) batch.delete(d.ref);
+      });
+      // Upsert all items in list
+      list.forEach(a => {
+        const clean = sanitizeActivity(a);
+        batch.set(doc(fbDb, 'users', currentUser.uid, 'activities', clean.id), {
+          ...clean,
+          updatedAt: Date.now()
+        });
+      });
+      await batch.commit();
+    }
+
+    function attachCloudBridge() {
+      window.VerdantCloud = {
+        upsert: async (act) => {
+          if (!fbDb || !currentUser || !fbModules) return;
+          try {
+            const clean = sanitizeActivity(act);
+            await fbModules.setDoc(
+              fbModules.doc(fbDb, 'users', currentUser.uid, 'activities', clean.id),
+              { ...clean, updatedAt: Date.now() },
+              { merge: true }
+            );
+          } catch (err) {
+            setSyncStatus('error', 'Sync write failed', currentUser.email || '', err.message || String(err));
+          }
+        },
+        remove: async (id) => {
+          if (!fbDb || !currentUser || !fbModules) return;
+          try {
+            await fbModules.deleteDoc(
+              fbModules.doc(fbDb, 'users', currentUser.uid, 'activities', String(id))
+            );
+          } catch (err) {
+            setSyncStatus('error', 'Sync delete failed', currentUser.email || '', err.message || String(err));
+          }
+        },
+        replaceAll: async (list) => {
+          if (!fbDb || !currentUser || !fbModules) return;
+          try {
+            await pushAllToCloud(list);
+          } catch (err) {
+            setSyncStatus('error', 'Cloud update failed', currentUser.email || '', err.message || String(err));
+          }
+        }
+      };
+    }
+
+    function detachSnapshot() {
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+      window.VerdantCloud = null;
+    }
+
+    async function startFirestoreListener(user) {
+      detachSnapshot();
+      attachCloudBridge();
+      hasReceivedFirstSnapshot = false;
+      const { collection, onSnapshot } = fbModules;
+      const colRef = collection(fbDb, 'users', user.uid, 'activities');
+
+      setSyncStatus('synced', `Connected as ${user.displayName || user.email}`, `Syncing with project "${currentConfig.projectId}"…`);
+      syncConnectedPanel.classList.remove('hidden');
+      googleSignInBtn.classList.add('hidden');
+      googleSignOutBtn.classList.remove('hidden');
+
+      unsubscribeSnapshot = onSnapshot(colRef, (snapshot) => {
+        const items = [];
+        snapshot.forEach(docSnap => {
+          const d = docSnap.data();
+          if (d && d.title) items.push(sanitizeActivity({ ...d, id: docSnap.id }));
+        });
+        items.sort((a, b) => (b.date || '').localeCompare(a.date || '') || a.title.localeCompare(b.title));
+
+        if (!hasReceivedFirstSnapshot) {
+          hasReceivedFirstSnapshot = true;
+          if (items.length === 0) {
+            setSyncStatus(
+              'synced',
+              `Signed in as ${user.displayName || user.email}`,
+              'Your cloud is empty — click "Upload local activities to cloud" below to seed it.'
+            );
+            return;
+          }
+          window.VerdantApp.showToast(`Synced ${items.length} activities from cloud`);
+        }
+
+        window.VerdantApp.setActivities(items);
+        setSyncStatus(
+          'synced',
+          `Live sync active · ${user.email}`,
+          `${items.length} activities synced across your devices`
+        );
+      }, (err) => {
+        setSyncStatus('error', 'Firestore connection error', user.email || '', err.message || 'Check your Firestore security rules.');
+      });
+    }
+
+    async function initFirebase(config) {
+      currentConfig = config;
+      firebaseConfigInput.value = JSON.stringify(config, null, 2);
+      clearFirebaseConfigBtn.classList.remove('hidden');
+      setSyncStatus('warn', 'Connecting to Firebase…', `Project: ${config.projectId}`);
+
+      try {
+        const mod = await loadFirebaseModules();
+        // Clean up previous app instance if reconfiguring
+        const existingApps = mod.getApps ? mod.getApps() : [];
+        if (existingApps.length > 0) {
+          fbApp = existingApps[0];
+        } else {
+          fbApp = mod.initializeApp(config);
+        }
+        fbAuth = mod.getAuth(fbApp);
+        fbDb = mod.getFirestore(fbApp);
+
+        // Handle redirect sign-in result if returning from mobile auth redirect
+        mod.getRedirectResult(fbAuth).catch(() => {});
+
+        mod.onAuthStateChanged(fbAuth, (user) => {
+          currentUser = user;
+          if (user) {
+            startFirestoreListener(user);
+          } else {
+            detachSnapshot();
+            syncConnectedPanel.classList.add('hidden');
+            googleSignOutBtn.classList.add('hidden');
+            googleSignInBtn.classList.remove('hidden');
+            setSyncStatus('warn', 'Firebase ready — sign in required', `Project: ${config.projectId}`);
+          }
+        });
+      } catch (err) {
+        setSyncStatus('error', 'Could not initialize Firebase', 'Check your config snippet and internet connection.', err.message || String(err));
+      }
+    }
+
+    // UI Actions
+    saveFirebaseConfigBtn.addEventListener('click', () => {
+      const parsed = parseFirebaseConfig(firebaseConfigInput.value);
+      if (!parsed) {
+        setSyncStatus('error', 'Invalid Firebase config', 'Please include apiKey, authDomain, and projectId.');
+        return;
+      }
+      localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(parsed));
+      // If switching to a different project, reload cleanly so Firebase re-initializes fresh
+      if (currentConfig && currentConfig.projectId !== parsed.projectId) {
+        window.location.reload();
+        return;
+      }
+      initFirebase(parsed);
+      window.VerdantApp.showToast('Firebase config saved');
+    });
+
+    clearFirebaseConfigBtn.addEventListener('click', () => {
+      detachSnapshot();
+      localStorage.removeItem(FB_CONFIG_KEY);
+      currentConfig = null;
+      firebaseConfigInput.value = '';
+      clearFirebaseConfigBtn.classList.add('hidden');
+      syncConnectedPanel.classList.add('hidden');
+      googleSignInBtn.classList.add('hidden');
+      googleSignOutBtn.classList.add('hidden');
+      setSyncStatus('local', 'Not connected (Local storage only)', 'Changes stay in this browser until Firebase is connected.');
+      window.VerdantApp.showToast('Disconnected from Firebase');
+    });
+
+    googleSignInBtn.addEventListener('click', async () => {
+      if (!fbAuth || !fbModules) return;
+      try {
+        const provider = new fbModules.GoogleAuthProvider();
+        await fbModules.signInWithPopup(fbAuth, provider);
+      } catch (err) {
+        if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
+          const provider = new fbModules.GoogleAuthProvider();
+          await fbModules.signInWithRedirect(fbAuth, provider);
+        } else {
+          setSyncStatus('error', 'Google Sign-In failed', `Make sure ${window.location.hostname} is in Firebase Authorized Domains.`, err.message || String(err));
+        }
+      }
+    });
+
+    googleSignOutBtn.addEventListener('click', async () => {
+      if (fbAuth && fbModules) {
+        await fbModules.signOut(fbAuth);
+        window.VerdantApp.showToast('Signed out of cloud sync');
+      }
+    });
+
+    pushLocalBtn.addEventListener('click', async () => {
+      if (!currentUser || !fbDb) return;
+      try {
+        pushLocalBtn.disabled = true;
+        pushLocalBtn.textContent = 'Uploading…';
+        const list = window.VerdantApp.getActivities();
+        await pushAllToCloud(list);
+        window.VerdantApp.showToast(`Uploaded ${list.length} activities to cloud`);
+      } catch (err) {
+        setSyncStatus('error', 'Upload failed', currentUser.email || '', err.message || String(err));
+      } finally {
+        pushLocalBtn.disabled = false;
+        pushLocalBtn.textContent = 'Upload local activities to cloud';
+      }
+    });
+
+    copySetupLinkBtn.addEventListener('click', async () => {
+      if (!currentConfig) return;
+      const b64 = btoa(JSON.stringify(currentConfig)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      const url = `${window.location.origin}${window.location.pathname}#fb=${b64}`;
+      try {
+        await navigator.clipboard.writeText(url);
+        window.VerdantApp.showToast('Phone setup link copied!');
+      } catch (_) {
+        prompt('Copy this setup link and open it on your phone:', url);
+      }
+    });
+
+    copyRulesBtn.addEventListener('click', async () => {
+      const text = document.getElementById('firestoreRulesCode').textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        copyRulesBtn.textContent = 'Copied!';
+        setTimeout(() => { copyRulesBtn.textContent = 'Copy'; }, 1600);
+      } catch (_) {}
+    });
+
+    // Manual JSON Backup Export / Import
+    exportJsonBtn.addEventListener('click', () => {
+      const data = JSON.stringify(window.VerdantApp.getActivities(), null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'verdant-activities-backup.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      window.VerdantApp.showToast('Exported JSON backup');
+    });
+
+    importJsonInput.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (!Array.isArray(parsed)) throw new Error('Expected a JSON array of activities.');
+        const cleaned = parsed.filter(x => x && x.title).map(sanitizeActivity);
+        window.VerdantApp.setActivities(cleaned);
+        if (window.VerdantApp.syncReplaceAll) window.VerdantApp.syncReplaceAll(cleaned);
+        window.VerdantApp.showToast(`Imported ${cleaned.length} activities`);
+      } catch (err) {
+        setSyncStatus('error', 'Import failed', 'Invalid JSON backup file.', err.message || String(err));
+      } finally {
+        e.target.value = '';
+      }
+    });
+
+    // Auto-connect on load if config exists (or loaded from #fb= setup link)
+    const saved = loadSavedConfig();
+    if (saved) {
+      initFirebase(saved);
+    }
   </script>
 </body>
 </html>
